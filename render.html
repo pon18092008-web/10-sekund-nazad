@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><script>
 onerror=(m,s,l,c)=>fetch('/log',{method:'POST',body:m+' '+s+':'+l+':'+c});onunhandledrejection=e=>fetch('/log',{method:'POST',body:'rej '+(e.reason&&e.reason.stack)});</script>
-<script src="engine.js"></script><script src="engine2.js"></script><script src="scenes1.js"></script><script src="scenes2.js"></script><script src="scenes3.js"></script><script src="sound.js"></script><script src="test.js"></script><script>
+<script src="glyphs.js"></script><script src="engine.js"></script><script src="engine2.js"></script><script src="scenes1.js"></script><script src="scenes2.js"></script><script src="scenes3.js"></script><script src="sound.js"></script><script src="test.js"></script><script>
 (async()=>{const q=new URLSearchParams(location.search),j=await(await fetch('/lines.json')).json(),M=q.get('m'),n=q.get('n');
 if(M==='list'){setup(j);await fetch('/list',{method:'POST',body:JSON.stringify(SH.map(s=>s[0]))});return}
 if(M==='audio'){setup(j);await fetch('/audio?n='+n,{method:'POST',body:await soundtrack()});return}

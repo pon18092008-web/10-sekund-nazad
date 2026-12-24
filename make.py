@@ -6,7 +6,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 SRC=Path(__file__).resolve().parent; B=Path(sys.argv[1]).resolve(); MODE=sys.argv[2]; B.mkdir(parents=True,exist_ok=True)
-CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; W,CHUNK,SR=int(os.environ.get("W",7)),900,44100; WAIT=int(os.environ.get("WAIT",600))
+CH=os.environ.get("CHROME","/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"); W,CHUNK,SR=int(os.environ.get("W",7)),900,44100; WAIT=int(os.environ.get("WAIT",600))
 import re
 if MODE=="voice": sys.path.insert(0,str(SRC)); import film
 def lufs(a):

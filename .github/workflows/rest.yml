@@ -11,16 +11,16 @@ env:
   RUN: "51595504209"
 jobs:
   video:
-    runs-on: macos-15-intel
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        part: ["7,8", "9,10", "11,12,13", "28,29", "30,31,32"]
-    env: {W: "3", WAIT: "2400"}
+        part: [7, 8, 9, 10, 11, 12, 13, 28, 29, 30, 31, 32]
+    env: {W: "1", WAIT: "2400", CHROME: /usr/bin/google-chrome}
     steps:
       - uses: actions/checkout@v4
-      - run: command -v ffmpeg || brew install ffmpeg
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
       - run: |
           for t in 1 2 3; do python3 make.py data video ${{ matrix.part }} && exit 0; done; exit 1
       - uses: actions/upload-artifact@v4
@@ -40,6 +40,11 @@ jobs:
         with: {path: data, pattern: "rest-*", merge-multiple: true}
       - run: |
           ls data; test "$(ls data/part*.mp4 | wc -l)" -eq 33
+          # куски с разных машин клеятся без пересжатия, только если настройки кодека совпали
+          for f in data/part*.mp4; do ffprobe -v error -select_streams v -show_entries stream=extradata_hash -show_data_hash md5 -of csv=p=0 $f; done | sort | uniq -c | tee /tmp/h
+          if [ "$(wc -l < /tmp/h)" -gt 1 ]; then
+            for f in data/part*.mp4; do ffmpeg -v error -y -i $f -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 /tmp/x.mp4 && mv /tmp/x.mp4 $f; done
+          fi
           ffmpeg -v error -i data/voice.flac data/voice.wav
           python3 make.py data mux 10_sekund_nazad.mp4
           ffprobe -v error -show_entries format=duration,size -of csv=p=0 10_sekund_nazad.mp4
