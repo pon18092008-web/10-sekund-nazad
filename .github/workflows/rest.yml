@@ -1,0 +1,47 @@
+name: Досборка фильма
+# Считает только недостающие куски, остальное берёт из запуска RUN
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/rest.yml]
+permissions:
+  contents: read
+  actions: read
+env:
+  RUN: "51595504209"
+jobs:
+  video:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["7,8", "9,10", "11,12,13", "28,29", "30,31,32"]
+    env: {W: "3", WAIT: "2400"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v ffmpeg || brew install ffmpeg
+      - run: |
+          for t in 1 2 3; do python3 make.py data video ${{ matrix.part }} && exit 0; done; exit 1
+      - uses: actions/upload-artifact@v4
+        with: {name: "rest-${{ strategy.job-index }}", path: data/part*.mp4, retention-days: 3, compression-level: 0, if-no-files-found: error}
+  film:
+    needs: video
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - uses: actions/download-artifact@v4
+        with: {path: data, pattern: "video-*", merge-multiple: true, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {path: data, name: sound, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@v4
+        with: {path: data, pattern: "rest-*", merge-multiple: true}
+      - run: |
+          ls data; test "$(ls data/part*.mp4 | wc -l)" -eq 33
+          ffmpeg -v error -i data/voice.flac data/voice.wav
+          python3 make.py data mux 10_sekund_nazad.mp4
+          ffprobe -v error -show_entries format=duration,size -of csv=p=0 10_sekund_nazad.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: film, path: 10_sekund_nazad.mp4, retention-days: 14, compression-level: 0}
