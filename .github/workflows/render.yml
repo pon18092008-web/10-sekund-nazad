@@ -1,0 +1,51 @@
+name: Сборка фильма
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: render
+  cancel-in-progress: true
+jobs:
+  video:
+    # macOS: те же шрифты, что и на компьютере, где рисовался фильм
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["0,1,2,3,4,5,6", "7,8,9,10,11,12,13", "14,15,16,17,18,19,20", "21,22,23,24,25,26,27", "28,29,30,31,32"]
+    env: {W: "3", WAIT: "1500"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v ffmpeg || brew install ffmpeg
+      - run: |
+          for t in 1 2 3; do python3 make.py data video ${{ matrix.part }} && exit 0; done; exit 1
+      - uses: actions/upload-artifact@v4
+        with: {name: "video-${{ strategy.job-index }}", path: data/part*.mp4, retention-days: 3, compression-level: 0, if-no-files-found: error}
+  sound:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env: {WAIT: "1500"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: for t in 1 2 3; do python3 make.py data audio && exit 0; done; exit 1
+      - uses: actions/upload-artifact@v4
+        with: {name: sound, path: data/sound.wav, retention-days: 3, if-no-files-found: error}
+  film:
+    needs: [video, sound]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - uses: actions/download-artifact@v4
+        with: {path: data, merge-multiple: true}
+      - run: |
+          ffmpeg -v error -i data/voice.flac data/voice.wav
+          python3 make.py data mux 10_sekund_nazad.mp4
+          ffprobe -v error -show_entries format=duration,size -of csv=p=0 10_sekund_nazad.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: film, path: 10_sekund_nazad.mp4, retention-days: 14, compression-level: 0}

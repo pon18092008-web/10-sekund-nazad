@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><script>
+onerror=(m,s,l,c)=>fetch('/log',{method:'POST',body:m+' '+s+':'+l+':'+c});onunhandledrejection=e=>fetch('/log',{method:'POST',body:'rej '+(e.reason&&e.reason.stack)});</script>
+<script src="engine.js"></script><script src="engine2.js"></script><script src="scenes1.js"></script><script src="scenes2.js"></script><script src="scenes3.js"></script><script src="sound.js"></script><script src="test.js"></script><script>
+(async()=>{const q=new URLSearchParams(location.search),j=await(await fetch('/lines.json')).json(),M=q.get('m'),n=q.get('n');
+if(M==='list'){setup(j);await fetch('/list',{method:'POST',body:JSON.stringify(SH.map(s=>s[0]))});return}
+if(M==='audio'){setup(j);await fetch('/audio?n='+n,{method:'POST',body:await soundtrack()});return}
+const c=new OffscreenCanvas(W,H);g=c.getContext('2d');
+if(M==='sheet'||M==='test'){if(M==='sheet')setup(j);const o=new OffscreenCanvas(1920,1350),x=o.getContext('2d'),ts=q.get('ts').split(',').map(Number);ts.forEach((t,i)=>{if(M==='test'){g.setTransform(1,0,0,1,0,0);g.fillStyle='#ccc';g.fillRect(0,0,W,H);if(TESTS[t])TESTS[t]()}else frame(t);x.drawImage(c,(i%4)*480,Math.floor(i/4)*270,480,270);x.fillStyle='#000';x.fillRect((i%4)*480,Math.floor(i/4)*270,70,24);x.fillStyle='#fff';x.font='18px Arial';x.fillText(M==='test'?t:t.toFixed(1),(i%4)*480+6,Math.floor(i/4)*270+18)});await fetch('/sheet?n='+n,{method:'POST',body:await o.convertToBlob({type:'image/jpeg',quality:.85})});return}
+setup(j);const a=+q.get('a'),b=+q.get('b');for(let f=a;f<b;f++){frame(f/30);await fetch('/frame?n='+n,{method:'POST',body:await c.convertToBlob({type:'image/jpeg',quality:.95})})}
+await fetch('/end?n='+n,{method:'POST'})})()</script>
