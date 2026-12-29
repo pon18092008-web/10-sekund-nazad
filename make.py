@@ -1,0 +1,41 @@
+"""python3 make.py sheet [t1,t2] | audio | video | mux"""
+import json,os,re,shutil,subprocess,sys,tempfile,threading
+from concurrent.futures import ThreadPoolExecutor
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from urllib.parse import urlparse,parse_qs
+D=os.path.dirname(os.path.abspath(__file__));os.chdir(D);CH=os.environ.get('CHROME','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+os.makedirs('out',exist_ok=True);F=int(json.load(open('lines.json'))['total']*30);enc={};ev={};bad=[]
+class H(SimpleHTTPRequestHandler):
+    protocol_version='HTTP/1.1'
+    def log_message(s,*a):pass
+    def do_POST(s):
+        d=s.rfile.read(int(s.headers.get('Content-Length',0)));u=urlparse(s.path);n=parse_qs(u.query).get('n',[''])[0]
+        if u.path=='/log':print('JS',d.decode()[:500]);bad.append(1);[e.set() for e in ev.values()]
+        elif u.path=='/save':open('out/'+n,'wb').write(d);ev[n].set()
+        elif u.path=='/frame':enc[n].stdin.write(d)
+        elif u.path=='/end':enc[n].stdin.close();enc[n].wait();ev[n].set()
+        s.send_response(200);s.send_header('Content-Length','0');s.end_headers()
+srv=ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start()
+def page(n,q,t=500):
+    ev[n]=threading.Event();d=tempfile.mkdtemp();p=subprocess.Popen([CH,'--headless=new',*(['--no-sandbox'] if os.environ.get('CI') else []),f'--user-data-dir={d}','--no-first-run','--disable-extensions','--disable-background-timer-throttling',f'http://127.0.0.1:{srv.server_port}/render.html?n={n}&{q}'],stdout=-3,stderr=-3)
+    if not ev[n].wait(t):bad.append(n);print('не дождался',n)
+    p.terminate();p.wait();shutil.rmtree(d,ignore_errors=True)
+m=sys.argv[1]
+def video(only=None,N=4):
+    c=[F*i//N for i in range(N+1)]
+    def one(i):
+        n=f'p{i}';enc[n]=subprocess.Popen(['ffmpeg','-v','error','-y','-f','image2pipe','-c:v','mjpeg','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-threads','2',f'out/{n}.mp4'],stdin=-1);page(n,f'm=video&a={c[i]}&b={c[i+1]}',2400)
+    with ThreadPoolExecutor(N) as e:list(e.map(one,range(N) if only is None else [only]))
+    open('out/list.txt','w').write(''.join(f"file 'p{i}.mp4'\n" for i in range(N)))
+if m=='sheet':
+    q='&ts='+sys.argv[2] if len(sys.argv)>2 else ''
+    if q:page('sheet.jpg','m=sheet'+q,120)
+    else:
+        with ThreadPoolExecutor(4) as e:list(e.map(lambda i:page(f'sheet{i}.jpg',f'm=sheet&i={i}',200),range(int(os.environ.get("A",1)),int(os.environ.get("B",12)))))
+if m=='audio':page('sound.wav','m=audio',900)
+if m=='video':
+    with ThreadPoolExecutor(2) as e:list(e.map(lambda f:f(),[video,lambda:page('sound.wav','m=audio',300)]))
+if m=='part':video(int(sys.argv[2]),int(sys.argv[3]))
+if m in('video','mux') and not bad:
+    subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i','out/list.txt','-i','voice.wav','-i','out/sound.wav','-filter_complex','[1]aresample=48000,aformat=channel_layouts=stereo,asplit[v][k];[2]aresample=48000,volume=13dB,alimiter=limit=0.6:level=0[m];[m][k]sidechaincompress=threshold=0.04:ratio=4:attack=15:release=300[d];[v][d]amix=2:normalize=0,loudnorm=I=-15:TP=-1.5[a]','-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart','out/film.mp4'],check=True)
+sys.exit(1 if bad else 0)
