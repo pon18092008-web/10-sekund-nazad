@@ -19,7 +19,7 @@ class H(SimpleHTTPRequestHandler):
         s.send_response(200);s.send_header('Content-Length','0');s.end_headers()
 srv=ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start()
 def page(n,q,t=500):
-    ev[n]=threading.Event();d=tempfile.mkdtemp();p=subprocess.Popen([CH,'--headless=new',*(['--no-sandbox'] if os.environ.get('CI') else []),f'--user-data-dir={d}','--no-first-run','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-extensions','--disable-background-timer-throttling',f'http://127.0.0.1:{srv.server_port}/render.html?n={n}&{q}'],stdout=-3,stderr=-3)
+    ev[n]=threading.Event();d=tempfile.mkdtemp();p=subprocess.Popen([CH,'--headless=new',*(['--no-sandbox'] if os.environ.get('CI') else []),f'--user-data-dir={d}','--no-first-run','--enable-unsafe-swiftshader',*os.environ.get('CHROME_ARGS','').split(),'--ignore-gpu-blocklist','--disable-extensions','--disable-background-timer-throttling',f'http://127.0.0.1:{srv.server_port}/render.html?n={n}&{q}'],stdout=-3,stderr=-3)
     if not ev[n].wait(t):bad.append(n);print('не дождался',n)
     p.terminate();p.wait();shutil.rmtree(d,ignore_errors=True)
 m=sys.argv[1]
@@ -34,6 +34,7 @@ if m=='sheet':
     if q:page(sys.argv[3] if len(sys.argv)>3 else 'sheet.jpg','m=sheet'+q,200)
     else:
         with ThreadPoolExecutor(4) as e:list(e.map(lambda i:page(f'sheet{i}.jpg',f'm=sheet&i={i}',200),range(int(os.environ.get("A",1)),int(os.environ.get("B",12)))))
+if m in('bench','prof'):page('bench','m='+m+'&ts='+sys.argv[2],300)
 if m=='list':page('shots.json','m=list',120)
 if m=='audio':page('music.wav','m=audio',900)
 if m=='video':
