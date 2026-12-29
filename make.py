@@ -36,6 +36,7 @@ if m=='sheet':
     else:
         with ThreadPoolExecutor(4) as e:list(e.map(lambda i:page(f'sheet{i}.jpg',f'm=sheet&i={i}',200),range(int(os.environ.get("A",1)),int(os.environ.get("B",12)))))
 if m in('bench','prof'):page('bench','m='+m+'&ts='+sys.argv[2],300)
+if m=='holes':page('h'+sys.argv[3],'m=holes&ts='+sys.argv[2],540)
 if m=='list':page('shots.json','m=list',120)
 if m=='audio':page('music.wav','m=audio',900)
 if m=='video':
