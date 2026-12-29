@@ -4,7 +4,7 @@ const io=t=>{t=cl(t);return t*t*(3-2*t)},out=t=>1-Math.pow(1-cl(t),3),back=t=>{t
 const seg=(t,a,b)=>cl((t-a)/(b-a));
 const PC={},P=d=>PC[d]||(PC[d]=new Path2D(d));
 const lin=(x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q};
-const skin=(x,y,r)=>{const q=g.createRadialGradient(x-r*.18,y-r*.28,r*.2,x,y,r*1.06);q.addColorStop(0,'#fff');q.addColorStop(.68,'#fff');q.addColorStop(.86,'#f3eaff');q.addColorStop(1,'#d3bff2');return q};
+const skin=(x,y,r)=>{const q=g.createRadialGradient(x-r*.34,y-r*.42,r*.08,x-r*.06,y-r*.08,r*1.12);q.addColorStop(0,'#fff');q.addColorStop(.5,'#fdfaff');q.addColorStop(.75,'#e9dcfb');q.addColorStop(.93,'#bfa3e6');q.addColorStop(1,'#a98ad8');return q};
 function sh(d,f,w=8,c=K){const p=typeof d==='string'?P(d):d;if(f){g.fillStyle=f;g.fill(p)}if(w){g.lineWidth=w;g.strokeStyle=c;g.lineJoin=g.lineCap='round';g.stroke(p)}}
 const ln=(d,w,c=K)=>sh(d,null,w,c);
 function el(x,y,a,b,f,w=0,r=0){const p=new Path2D;p.ellipse(x,y,a,b,r,0,7);sh(p,f,w)}

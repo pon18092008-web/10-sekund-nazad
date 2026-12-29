@@ -5,18 +5,18 @@ on:
 permissions:
   contents: read
 concurrency: {group: mama, cancel-in-progress: true}
-env: {CHROME: /usr/bin/google-chrome}
+env: {CHROME: /usr/bin/google-chrome, RANGES: "0-1480_9600-10735"}
 jobs:
   video:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: {part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]}
+      matrix: {part: [0,1,2,3,4,5,6,7,8,9,10,11]}
     steps:
       - uses: actions/checkout@v4
       - run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
-      - run: for t in 1 2 3; do python3 make.py part ${{ matrix.part }} 18 && exit 0; done; exit 1
+      - run: for t in 1 2 3; do python3 make.py part ${{ matrix.part }} 12 && exit 0; done; exit 1
       - uses: actions/upload-artifact@v4
         with: {name: "p${{ matrix.part }}", path: "out/p*.mp4", retention-days: 3, compression-level: 0, if-no-files-found: error}
   sound:
@@ -39,10 +39,12 @@ jobs:
         with: {path: out, merge-multiple: true}
       - run: |
           ffmpeg -v error -i voice.flac voice.wav
-          for i in $(seq 0 17); do test -s out/p$i.mp4; echo "file 'p$i.mp4'"; done > out/list.txt
+          for i in $(seq 0 11); do test -s out/p$i.mp4; echo "file 'p$i.mp4'"; done > out/list.txt
+          pip install -q --break-system-packages numpy
+          python3 duck.py out/mix.flac
           python3 make.py mux
           mkdir /tmp/r && cd /tmp/r && split -b 90M -d "$GITHUB_WORKSPACE/out/film.mp4" film.part
           sha256sum "$GITHUB_WORKSPACE/out/film.mp4" | cut -d' ' -f1 > sha.txt
-          git init -q -b mama-film && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git init -q -b mama-proba && git config user.name bot && git config user.email bot@users.noreply.github.com
           git add . && git commit -qm "Готовый фильм"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mama-film
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mama-proba

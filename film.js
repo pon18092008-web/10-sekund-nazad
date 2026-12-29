@@ -9,7 +9,7 @@ function world(bg,z,x,y,f,{blur=0,rot=0,sx=0,sy=0}={}){const zb=1+(z-1)*(blur?.6
 g.save();g.translate(W/2+sx,H/2+sy);g.rotate(rot);const over=rot||sx||sy?1.03:1;g.scale(zb*over,zb*over);g.translate(-clampc(x,W,zb),-clampc(y,H,zb));g.drawImage(B[bg+(blur?'_b':'')],0,0,W,H);g.restore();
 g.save();g.translate(W/2+sx,H/2+sy);g.rotate(rot);g.scale(z*over,z*over);g.translate(-(blur?x:clampc(x,W,z)),-(blur?y:clampc(y,H,z)));f();g.restore()}
 // третий ящик на кухне: o — насколько открыт
-const FR=(o)=>{const y=lerp(655,728,o),h=lerp(74,118,o),w=lerp(400,432,o),x=870-w/2;rr(x,y,w,h,13,lin(0,y,0,y+h,'#9bd8b3','#5a9d82'),8);g.globalAlpha=.5;rr(x+18,y+14,w-36,h-28,8,null,0);const p=new Path2D;p.roundRect(x+18,y+14,w-36,h-28,8);ln(p,4,'#3f7d66');g.globalAlpha=1;rr(820,y+h*.4,100,19,10,'#f0c36a',6)};
+let FR=(o)=>{const y=lerp(655,728,o),h=lerp(74,118,o),w=lerp(400,432,o),x=870-w/2;rr(x,y,w,h,13,lin(0,y,0,y+h,'#9bd8b3','#5a9d82'),8);g.globalAlpha=.5;rr(x+18,y+14,w-36,h-28,8,null,0);const p=new Path2D;p.roundRect(x+18,y+14,w-36,h-28,8);ln(p,4,'#3f7d66');g.globalAlpha=1;rr(820,y+h*.4,100,19,10,'#f0c36a',6)};
 function drawer(o,inside,lit=0){rr(670,738,400,130,9,lin(0,738,0,868,'#8accA5','#5a9d82'));el(1040,765,9,9,'#f0c36a');if(o>.02){rr(676,652,388,80,4,'#24102f');if(lit){g.globalAlpha=lit;rr(676,652,388,80,4,lin(0,652,0,732,'#fff6c0','#ffc94a'));g.globalAlpha=1}if(inside)inside()}FR(o)}
 function glow(x,y,r,a,c='255,232,150'){g.save();g.globalCompositeOperation='lighter';const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);g.restore()}
 function rays(x,y,r,t,a,n=12){g.save();g.globalCompositeOperation='lighter';g.translate(x,y);g.rotate(t*.25);for(let i=0;i<n;i++){g.rotate(2*PI/n);const q=g.createLinearGradient(0,0,r,0);q.addColorStop(0,`rgba(255,230,140,${a})`);q.addColorStop(1,'rgba(255,230,140,0)');g.fillStyle=q;g.beginPath();g.moveTo(0,0);g.lineTo(r,-r*.11);g.lineTo(r,r*.11);g.fill()}g.restore()}
@@ -59,7 +59,7 @@ s(Z('g1')+.08,(u,t)=>world('kitchen',lerp(2,2.06,u),1240,580,()=>Q(t,{eyes:'wide
 // 19. мама пьёт. долго
 s(Z('g1')+.85,(u,t)=>world('kitchen',lerp(1.7,2.0,io(u/2.6)),lerp(600,580,u),430,()=>{const d=io(seg(u,.95,1.2));M(t,{x:560,cup:1,front:1,handR:[lerp(604,680,d),lerp(500,730,d)],closed:u<.8,lid:.68,lk:.6,talk:spk(t,'m4'),turn:.12*d,brow:d*.9});if(d>.5)steam(700,660,t)},{blur:1}));
 // 20. генерал потеет
-s(Z('m4')+.18,(u,t)=>world('hall',lerp(1.95,2.15,u/1.7),960,400,()=>generals(t,spk(t,'g2'),{sweat:1,lk:u<.6?-1:u<1?1:0,eyes:'wide',lidS:1}),{blur:1}));
+s(Z('m4')+.18,(u,t)=>world('hall',lerp(1.95,2.15,u/1.7),960,400,()=>generals(t,spk(t,'g2'),{free:1,sweat:1,lk:u<.6?-1:u<1?1:0,eyes:'wide',lidS:1}),{blur:1}));
 // 21. Угу
 s(A('m5')-.25,(u,t)=>world('kitchen',2.1,580,400,()=>M(t,{x:560,lid:.6,lk:.5,talk:spk(t,'m5')*.6,nod:sin(cl(u*2)*PI)*12,cup:1,front:1,handR:[690,760]}),{blur:1}));
 // 22. открывает: гул и свет
