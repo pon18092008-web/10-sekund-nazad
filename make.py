@@ -39,6 +39,6 @@ if m=='video':
 if m=='part':video(int(sys.argv[2]),int(sys.argv[3]))
 if m=='mux':
     rs=[(int(a)/30,int(b)/30) for a,b in(x.split('-') for x in RG.split('_'))] if RG else [(0,F/30)]
-    fc=''.join(f'[1]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=in:d=.08,afade=out:st={b-a-.25}:d=.25[a{i}];' for i,(a,b) in enumerate(rs))+''.join(f'[a{i}]' for i in range(len(rs)))+f'concat={len(rs)}:v=0:a=1[a]'
+    fc=''.join(f'[1]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=in:d=0.08,afade=out:st={b-a-.25}:d=0.25[a{i}];' for i,(a,b) in enumerate(rs))+''.join(f'[a{i}]' for i in range(len(rs)))+f'concat={len(rs)}:v=0:a=1[a]'
     subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i','out/list.txt','-i','out/mix.flac','-filter_complex',fc,'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart','out/film.mp4'],check=True)
 sys.exit(1 if bad else 0)
