@@ -25,7 +25,7 @@ m=sys.argv[1]
 def video(only=None,N=4):
     c=[F*i//N for i in range(N+1)]
     def one(i):
-        n=f'p{i}';enc[n]=subprocess.Popen(['ffmpeg','-v','error','-y','-f','image2pipe','-c:v','mjpeg','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-threads','2',f'out/{n}.mp4'],stdin=-1);page(n,f'm=video&a={c[i]}&b={c[i+1]}&r={RG}',2400)
+        n=f'p{i}';enc[n]=subprocess.Popen(['ffmpeg','-v','error','-y','-f','image2pipe','-c:v','mjpeg','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-threads','2',f'out/{n}.mp4'],stdin=-1);page(n,f'm=video&a={c[i]}&b={c[i+1]}&r={RG}',int(os.environ.get('WAIT',120+(c[i+1]-c[i])*.7)));enc[n].poll() is None and(enc[n].kill(),enc[n].wait())
     with ThreadPoolExecutor(N) as e:list(e.map(one,range(N) if only is None else [only]))
     open('out/list.txt','w').write(''.join(f"file 'p{i}.mp4'\n" for i in range(N)))
 if m=='sheet':
