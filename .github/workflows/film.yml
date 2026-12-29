@@ -1,0 +1,39 @@
+name: Сборка фильма
+on: {push: {branches: [city-3d]}}
+permissions: {contents: read, actions: read}
+concurrency: {group: city3d, cancel-in-progress: true}
+env: {CHROME: /usr/bin/google-chrome, WAIT: "3600"}
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix: {k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]}
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg, не дольше полутора минут на попытку
+        run: for t in 1 2 3 4 5 6; do command -v ffmpeg && exit 0; sudo timeout 60 apt-get update -q; sudo timeout 90 apt-get install -yq --no-install-recommends ffmpeg; sudo dpkg --configure -a; done; command -v ffmpeg
+      - run: python3 make.py share ${{ matrix.k }} 20 240
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "s${{ matrix.k }}", path: "out/p*.mp4", retention-days: 5, compression-level: 0, overwrite: true}
+  film:
+    needs: video
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+      - run: for t in 1 2 3 4 5 6; do command -v ffmpeg && exit 0; sudo timeout 60 apt-get update -q; sudo timeout 90 apt-get install -yq --no-install-recommends ffmpeg; sudo dpkg --configure -a; done; command -v ffmpeg
+      - uses: actions/download-artifact@v4
+        with: {path: out, pattern: "s*", merge-multiple: true}
+      - run: |
+          for i in $(seq 0 239); do test -s out/p$i.mp4 || { echo "нет куска $i"; exit 1; }; echo "file 'p$i.mp4'"; done > out/list.txt
+          cp mix.flac out/mix.flac
+          python3 make.py mux
+          mkdir /tmp/r && cd /tmp/r && split -b 45M -d "$GITHUB_WORKSPACE/out/film.mp4" film.part
+          sha256sum "$GITHUB_WORKSPACE/out/film.mp4" | cut -d' ' -f1 > sha.txt
+          git init -q -b city-3d-film && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add . && git commit -qm "Готовый фильм"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" city-3d-film
