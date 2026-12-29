@@ -2,14 +2,14 @@ const W=1920,H=1080,K='#2a0f63',{min,max,sin,cos,PI,abs,floor}=Math;let g;
 const rnd=i=>{const x=sin(i*127.1+311.7)*43758.5453;return x-floor(x)},cl=(x,a=0,b=1)=>max(a,min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
 const io=t=>{t=cl(t);return t*t*(3-2*t)},out=t=>1-Math.pow(1-cl(t),3),back=t=>{t=cl(t)-1;return 1+2.7*t*t*t+1.7*t*t};
 const seg=(t,a,b)=>cl((t-a)/(b-a));
-const PC={},P=d=>PC[d]||(PC[d]=new Path2D(d));
-const lin=(x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q};
-const skin=(x,y,r)=>{const q=g.createRadialGradient(x-r*.34,y-r*.42,r*.08,x-r*.06,y-r*.08,r*1.12);q.addColorStop(0,'#fff');q.addColorStop(.5,'#fdfaff');q.addColorStop(.75,'#e9dcfb');q.addColorStop(.93,'#bfa3e6');q.addColorStop(1,'#a98ad8');return q};
+const PC={};let P=d=>PC[d]||(PC[d]=new Path2D(d));
+let lin=(x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q};
+let skin=(x,y,r)=>{const q=g.createRadialGradient(x-r*.18,y-r*.28,r*.2,x,y,r*1.06);q.addColorStop(0,'#fff');q.addColorStop(.68,'#fff');q.addColorStop(.86,'#f3eaff');q.addColorStop(1,'#d3bff2');return q};
 function sh(d,f,w=8,c=K){const p=typeof d==='string'?P(d):d;if(f){g.fillStyle=f;g.fill(p)}if(w){g.lineWidth=w;g.strokeStyle=c;g.lineJoin=g.lineCap='round';g.stroke(p)}}
-const ln=(d,w,c=K)=>sh(d,null,w,c);
+let ln=(d,w,c=K)=>sh(d,null,w,c);
 function el(x,y,a,b,f,w=0,r=0){const p=new Path2D;p.ellipse(x,y,a,b,r,0,7);sh(p,f,w)}
 function rr(x,y,w,h,r,f,lw=0){const p=new Path2D;p.roundRect(x,y,w,h,r);sh(p,f,lw)}
-const at=(x,y,r,s,f)=>{g.save();g.translate(x,y);g.rotate(r);g.scale(s,abs(s));f();g.restore()};
+let at=(x,y,r,s,f)=>{g.save();g.translate(x,y);g.rotate(r);g.scale(s,abs(s));f();g.restore()};
 function limb(p,w,c,hl){sh(p,null,w+16);sh(p,null,w,c);if(hl){g.save();g.globalAlpha=.42;g.translate(-w*.17,-w*.17);sh(p,null,w*.2,hl);g.restore()}}
 function fist(x,y,r=0,s=1){at(x,y,r,s,()=>{rr(-34,-32,62,62,27,skin(0,0,42),8);for(const v of[-30,-8,14])rr(0,v,50,25,12,'#fff',7);at(0,0,.5,1,()=>rr(-16,-52,28,44,14,'#fff',7))})}
 function point(x,y,r=0,s=1){at(x,y,r,s,()=>{rr(10,-30,88,26,13,'#fff',7);rr(-34,-32,62,62,27,skin(0,0,42),8);for(const v of[-6,12])rr(2,v,42,22,11,'#fff',7)})}
@@ -21,7 +21,7 @@ function lazy(x,y,w,h,o){const c=cl(o.lid??1);if(c<.15||o.bl>.55){ln(`M${x-w} ${
 const hh=h*c*(1-o.bl*.8),L=(o.lk||0)*w*.22;sh(`M${x-w} ${y}H${x+w}Q${x+w*.95} ${y+hh} ${x} ${y+hh} ${x-w*.95} ${y+hh} ${x-w} ${y}Z`.replace(/-?\d+\.\d{2,}/g,m=>(+m).toFixed(1)),lin(x,y,x,y+h,'#2a0f63','#6a3bb8'),0);el(x+w*.25+L,y+hh*.42,8,8*c,'#fff');ln(`M${x-w-9} ${y}H${x+w+9}`,15)}
 function wide(x,y,o){const b=1-o.bl*.92,s=o.big||1;el(x,y,33*s,44*b*s,'#fff',9);if(b>.4){el(x+(o.lk||0)*15,y+(o.lv||0)*14,16,23,lin(0,y-23,0,y+23,'#2a0f63','#6a3bb8'));el(x+(o.lk||0)*15-4,y+(o.lv||0)*14-9,6,6,'#fff')}}
 function mouth(x,y,o,k='smile'){const e=o.talk||0;if(e>.12){el(x,y+3,15+e*9,6+e*24,K);if(e>.4)el(x,y+8+e*12,9+e*5,4+e*7,'#e2577c')}else if(k==='o'){el(x,y,20,28,K);el(x,y+13,13,11,'#e2577c')}else ln(k==='smile'?`M${x-30} ${y-2}Q${x} ${y+13} ${x+30} ${y-8}`:k==='sad'?`M${x-26} ${y+6}Q${x} ${y-12} ${x+26} ${y+6}`:`M${x-22} ${y}H${x+22}`,13)}
-const shadow=(x,y,w)=>{g.save();g.globalAlpha=.4;const q=g.createRadialGradient(0,0,0,0,0,w);q.addColorStop(0,'#3a1540');q.addColorStop(1,'#3a154000');g.translate(x,y);g.scale(1,.15);g.fillStyle=q;g.beginPath();g.arc(0,0,w,0,7);g.fill();g.restore()};
+let shadow=(x,y,w)=>{g.save();g.globalAlpha=.4;const q=g.createRadialGradient(0,0,0,0,0,w);q.addColorStop(0,'#3a1540');q.addColorStop(1,'#3a154000');g.translate(x,y);g.scale(1,.15);g.fillStyle=q;g.beginPath();g.arc(0,0,w,0,7);g.fill();g.restore()};
 /* МАМА: опорная точка 566, ноги 1022. o: x, turn, walk, handL, handR, cup, sock, lid, lk, brow, talk, tilt, bob */
 function mom(o){const T=o.t,w=o.walk,ph=w!=null?w:0,bob=(o.bob||0)+(w!=null?-abs(sin(ph))*14:sin(T*2.4)*2.5),tr=(o.turn||0)*46;g.save();g.translate(o.x-566,0);shadow(560,1016,230);
 for(const[x,k]of o.sit?[]:[[500,0],[610,PI]]){const u=w!=null?sin(ph+k):0,dx=u*36,up=w!=null?max(0,cos(ph+k))*22:0;limb(`M${x} 880L${(x+dx).toFixed(1)} ${(985-up).toFixed(1)}`,50,'#f6efff');g.save();g.translate(dx+(x===500?-8:12),-up);sh(`M${x-52} 1022Q${x-56} 972 ${x} 970 ${x+58} 972 ${x+56} 1022Z`,lin(0,970,0,1022,'#9be4d8','#5bb3ab'));el(x,984,17,17,'#fff',6);g.restore()}
