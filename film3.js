@@ -41,7 +41,7 @@ const petals=(t,n=16)=>{for(let i=0;i<n;i++){const u=(t*.13+rnd(i))%1;at(200+rnd
 const NC=(o,z=1.95)=>(u,t)=>world('coupe',lerp(z,z*1.05,io(u/3)),1390,560,()=>at(-120,-40,0,1,()=>{const q=typeof o==='function'?o(u,t):o;kid({t,x:1560,sit:1,...q});if(q.robe)robe()}),{blur:1});
 const NM=(o,z=1.95,fn=M)=>(u,t)=>world('coupe',lerp(z,z*1.05,io(u/3)),500,430,()=>at(-60,-40,0,1,()=>fn(t,{x:560,sit:1,...(typeof o==='function'?o(u,t):o)})),{blur:1});
 const two=(u,t,m,k,z=1.15,fn=M)=>world('coupe',z,960,560,()=>at(0,-40,0,1,()=>{fn(t,{x:480,sit:1,...m});kid({t,x:1440,sit:1,...k});if(k.robe)robe(1440)}));
-const nightTrain=(t,f)=>{NIGHT=1;world('field',1.0,960,560,()=>{f();flushP();bl(9.5,12.6,-38,1.9,1.9,.4,'#ffefb5',{em:5,ns:1});for(let i=0;i<60;i++)bl((rnd(i)-.5)*56,8+rnd(i+50)*12,-39,.06+rnd(i+4)*.07,.06+rnd(i+4)*.07,.05,'#ffffff',{em:4*abs(sin(t+i))+1,ns:1})});tint('#4a52b8',1);tint('#8a8ad8',.6)};
+const nightTrain=(t,f)=>{NIGHT=1;world('field',1.0,960,560,()=>{f();flushP();bl(9.5,12.6,-38,1.9,1.9,.4,'#ffefb5',{em:5,ns:1});for(let i=0;i<60;i++)bl((rnd(i)-.5)*56,8+rnd(i+50)*12,-39,.06+rnd(i+4)*.07,.06+rnd(i+4)*.07,.05,'#ffffff',{em:4*abs(sin(t+i))+1,ns:1})});};
 const hallQ=(t,L)=>L.forEach(([n,x,s,q],i)=>p(n,{x,y:1030,s,t:t+i*.6,...q}));
 function part3(s){const c=(k,i,f,d=0)=>s(SB(k,i)-.12+d,f),e=(k,i,d,f)=>s(SE(k,i)+d,f);
 // А. Плутон
@@ -103,7 +103,7 @@ c('d5',9,(u,t)=>world('tambur',2.1,1080,480,()=>gen2(t,{x:1080,lid:.7,sad:1,swea
 const GP=(q)=>(u,t)=>world('tambur',lerp(q.z||1.9,(q.z||1.9)*1.06,u/3),1080,460,()=>gen2(t,{x:1080,talk:spk(t,'d6'),lid:.6,sad:1,handR:[150,-560],bR:-1.1,hold:()=>mob(158,-560,-.12),...(q.o?q.o(u,t):{})}),{blur:1});
 c('d6',1,GP({z:1.85,o:u=>({eyes:'wide'})}));c('d6',2,GP({z:2.05,o:u=>({lk:-.4})}));s(WD('d6','просто')-.1,GP({z:2.3,o:u=>({closed:u>.9,m:'smile'})}));
 c('d7',1,(u,t)=>world('tambur',lerp(1.15,1.0,u/3),1000,560,()=>gen2(t,{x:1080,sit:0,eyes:'joy',m:'smile',talk:.3+.3*sin(t*9),handR:[150,-560],bR:-1.1,hold:()=>mob(158,-560,-.12)})));
-c('d7',2,(u,t)=>nightTrain(t,()=>{trainRow(1500+u*30,860,.95,t*.15,6);STK=[];Z0+=1;at(lerp(1500,1760,u/4),1000,0,.6,()=>{ln('M-90 40Q20 60 110 30',34,'#ffd9a0');el(-20,-10,62,62,'#e08a4a',20);ln('M-20 -10Q10 -40 -30 -46T-60 0 0 24',10,'#8a4a2a');ln('M96 24L112 -40M116 28L140 -30',9,'#ffd9a0')});Z0-=1}));
+c('d7',2,(u,t)=>nightTrain(t,()=>{trainRow(1500+u*30,860,.95,t*.15,6);STK=[];Z0+=1;glow(lerp(1500,1760,u/4)-10,930,230,.35);at(lerp(1500,1760,u/4),930,0,.95,()=>{ln('M-90 40Q20 60 110 30',34,'#ffd9a0');el(-20,-10,62,62,'#e08a4a',20);ln('M-20 -10Q10 -40 -30 -46T-60 0 0 24',10,'#8a4a2a');ln('M96 24L112 -40M116 28L140 -30',9,'#ffd9a0')});Z0-=1}));
 // Д. Все возвращают
 c('e1',1,(u,t)=>world('kitchen',lerp(1.15,1.25,u/2),760,560,()=>M(t,{x:700,lid:.8,m:'flat',lk:sin(u*2)*.6})));
 c('e1',2,(u,t)=>world('kitchen',lerp(1.7,1.85,u/3.4),620,480,()=>{const k=u>1.6;M(t,{x:620,lid:.7,sad:k,eyes:k&&u<2.4?'wide':0,m:k?'sad':'flat',lk:u<.8?-.7:.7,handL:[430,640],handR:[810,640],bL:.6,bR:-.6,front:1});it('salt',410,540,.8);it('sugar',840,540,.8)},{blur:1}));
