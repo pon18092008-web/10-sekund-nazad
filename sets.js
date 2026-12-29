@@ -2,7 +2,7 @@
 const b3=(w,h,d,x,y,z,c,o={},r=.05)=>put(box(w,h,d,r),T_(x,y,z),c,{ro:.6,sp:.3,...o}),bl=(x,y,z,a,b,c,k,o={})=>put(G3.ball,c_(T_(x,y,z),M4.S(a,b,c)),k,{ro:.7,sp:.2,...o}),tb=(p,r,c,o={},r2)=>put(tubeS(p,r,r2),M4.id(),c,{ro:.6,sp:.3,...o});
 const tubeS=(p,r,r2=r)=>cache('S'+r+'|'+r2+'|'+p.join(';'),()=>{const o=dyn;dyn=[];const m=tube(p,r,max(4,p.length*4),r2);dyn=o;return m});
 const wood={k:5,ro:.5,sp:.3},wall={nw:1,ro:.95,sp:.05};
-const dust=(x,y,z,t,n=70)=>{const D_=V.nrm(ENV.dir);for(let i=0;i<n;i++){const d=rnd(i+.3)*11+1,p=V.add(V.sub([x+(rnd(i+7.1)-.5)*4,y+(rnd(i+3.7)-.5)*3.2,z],V.mul(D_,d)),[.25*sin(t*.5+i),.2*sin(t*.37+i*2.1),.25*cos(t*.43+i)]);put(G3.ball,c_(T_(...p),M4.S(.014+.02*rnd(i+5.5))),'#ffe3a0',{em:3.2,ns:1})}};
+const dust=(x,y,z,t,n=70)=>{const D_=V.nrm(ENV.dir);for(let i=0;i<n;i++){const d=rnd(i+.3)*11+1,p=V.add(V.sub([x+(rnd(i+7.1)-.5)*4,y+(rnd(i+3.7)-.5)*3.2,z],V.mul(D_,d)),[.25*sin(t*.5+i),.2*sin(t*.37+i*2.1),.25*cos(t*.43+i)]);put(G3.ball,c_(T_(...p),M4.S(.014+.02*rnd(i+5.5))),'#ffe3a0',{em:3.2,ns:1,al:.85})}};
 const floor3=(c,k=3)=>b3(60,.2,34,0,-.1,10,c,{k,ro:.38,sp:.4},.02),wall3=(z,c,o={})=>b3(60,24,.2,0,11,z-.1,c,{...wall,...o},.02);
 // окно с рамой и шторами
 function win3(x,y,z,w,h,view,cur,t=0){put(G3.plane,c_(T_(x,y,z+.05),M4.S(w,h,1)),view[0],{k:13,c2:view[1],ns:1});for(const[a,b,q,s]of[[0,h,2*w+.3,.28],[0,-h,2*w+.3,.28],[-w,0,.28,2*h+.2],[w,0,.28,2*h+.2],[0,0,.16,2*h],[0,.5,2*w,.14]])b3(q,s,.3,x+a,y+b,z+.15,view[2]||'#ffffff',{ro:.35,sp:.5});b3(2*w+.9,.16,.6,x,y-h-.2,z+.35,view[2]||'#ffffff',{ro:.35,sp:.5});
@@ -40,7 +40,7 @@ for(let i=0;i<46;i++){const x=-15+rnd(i)*32,zz=rnd(i+40)*7-1.2,y=.32-(zz-1.4)*.3
 const FIELD=(t,off=0)=>{const C=CTX.ev;sky(...(NIGHT?['#141a4a','#4a56a8']:C?['#5f4aa0','#ff9a5c']:['#4fb0f0','#e2f4ea']));if(!CTX.nosun&&!NIGHT)bl(-9.5,11.5,-40,2.4,2.4,.4,'#fff6c8',{em:3,ns:1});for(const[x,y,s]of[[-2,13.5,1.1],[10,12,.8],[-15,10,.9]])cloud3(x-((off*.1+t*.06)%30),y,-26,s,C?'#ffb59a':'#ffffff');for(const[x,a,b,c]of[[-14,20,7,'#8cc860'],[14,24,8,'#7cc058'],[0,30,5,'#9ad068']])bl(x,-2,-26,a,b,6,C?mix2(c,'#b07038'):c,{ro:1,sp:0});land(C?'#96923e':'#66b04a',.35,.12);
 for(let i=0;i<26;i++){const x=((i*2.6-off*.5)%66+99)%66-33;bush(x,2.2,-12+rnd(i)*2,1.1+rnd(i+3)*.6,C?'#8a7a3a':i%2?'#4f9c48':'#62b052')}for(const[x,s]of[[-8.5,1.1],[7.3,1.3],[18,1.2]])tree(((x-off)%44+66)%44-22,-7,s,C?'#a8803a':'#5fae4a',1.2);
 if(!CTX.norail){b3(80,.25,3.2,0,.62,-.6,'#8d8498',{k:17,ro:1,sp:.05});for(let i=0;i<40;i++){const x=((i*1.2-off)%48+72)%48-24;b3(.42,.14,2.6,x,.8,-.6,'#7a4a34',{},.03)}for(const zz of[-1.5,.3])b3(80,.16,.14,0,.95,zz,'#c9d0e0',{ro:.25,sp:1.1},.03)}};
-const door3=(o,k,x=-0.0,z=-1.55)=>{const w=7.0;const M=c_(T_(x-w/2,0,z),M4.Y(o*1.9),T_(w/2,4.55,0),M4.X(k*.02));put(box(w,9.1,.26,.05),M,'#a9663c',wood);for(const a of[-1,1])for(const b of[-1,1])put(box(2.5,3.4,.12,.08),c_(M,T_(a*1.55,b*2.05,.12)),'#c07e4c',wood);put(G3.ball,c_(M,T_(3.05,-.3,.3),M4.S(.24)),'#ffd24a',{ro:.15,sp:1.3})};
+let door3=(o,k,x=-0.0,z=-1.55)=>{const w=7.0;const M=c_(T_(x-w/2,0,z),M4.Y(o*1.9),T_(w/2,4.55,0),M4.X(k*.02));put(box(w,9.1,.26,.05),M,'#a9663c',wood);for(const a of[-1,1])for(const b of[-1,1])put(box(2.5,3.4,.12,.08),c_(M,T_(a*1.55,b*2.05,.12)),'#c07e4c',wood);put(G3.ball,c_(M,T_(3.05,-.3,.3),M4.S(.24)),'#ffd24a',{ro:.15,sp:1.3})};
 const flat3=(c,c2,k=4)=>wall3(-2.9,c,{k,c2});
 const SETS={
 kitchen:{yaw:1,draw(t,C){},after(t,C){kitchen(t,{noDrawer:C.drawer,dr:0,frame:C.frame,nomitt:C.nomitt})}},
@@ -83,4 +83,4 @@ for(const s of[-1,1])for(let i=0;i<4;i++)tb([[s*(9.6-i*.6),11-i*.1,-2.7],[s*(8.6
 };
 SETS.drawer.base=c_(T_(DX,3.02,DZ+1.05),M4.X(-PI/2),M4.S(.29),T_(0,-(FY-560)/100,-1.4));
 // ящики старой кухни
-const od3=(n,o,lit)=>{const x=-3.85+n*2.95,z=-.42+o*1.5;b3(2.6,.85,.16,x,3.2,z,'#9a6040',{k:5,ro:.55},.05);bl(x,3.2,z+.18,.14,.14,.12,'#d9c08a',{ro:.3,sp:1});if(o>.02){b3(2.3,.08,1.6,x,2.88,z-.8,'#6d4030',wood,.02);for(const s of[-1,1])b3(.1,.6,1.6,x+s*1.12,3.15,z-.8,'#7d4a34',wood,.02);if(lit&&!LAMP)LAMP={p:[x,3.8,z-.2],c:[3*lit,2.2*lit,.9*lit],s:3*lit}}};
+let od3=(n,o,lit)=>{const x=-3.85+n*2.95,z=-.42+o*1.5;b3(2.6,.85,.16,x,3.2,z,'#9a6040',{k:5,ro:.55},.05);bl(x,3.2,z+.18,.14,.14,.12,'#d9c08a',{ro:.3,sp:1});if(o>.02){b3(2.3,.08,1.6,x,2.88,z-.8,'#6d4030',wood,.02);for(const s of[-1,1])b3(.1,.6,1.6,x+s*1.12,3.15,z-.8,'#7d4a34',wood,.02);if(lit&&!LAMP)LAMP={p:[x,3.8,z-.2],c:[3*lit,2.2*lit,.9*lit],s:3*lit}}};

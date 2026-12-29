@@ -5,6 +5,7 @@ from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlparse,parse_qs
 D=os.path.dirname(os.path.abspath(__file__));os.chdir(D);CH=os.environ.get('CHROME','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 os.makedirs('out',exist_ok=True);L_=json.load(open('lines.json'));F=int(L_['total']*30);enc={};ev={};bad=[];RG=os.environ.get('RANGES','')
+if os.environ.get('LIM'):F=int(os.environ['LIM'])
 if RG:F=sum(int(b)-int(a) for a,b in(x.split('-') for x in RG.split('_')))
 class H(SimpleHTTPRequestHandler):
     protocol_version='HTTP/1.1'
