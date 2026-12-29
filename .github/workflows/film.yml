@@ -1,7 +1,7 @@
 name: Сборка фильма
-on: {push: {branches: [city-3d]}}
+on: {push: {branches: [city-3d-dop]}}
 permissions: {contents: read, actions: read}
-concurrency: {group: city3d, cancel-in-progress: true}
+concurrency: {group: city3d-dop, cancel-in-progress: true}
 env: {CHROME: /usr/bin/google-chrome, WAIT: "3600"}
 jobs:
   video:
@@ -9,11 +9,11 @@ jobs:
     timeout-minutes: 200
     strategy:
       fail-fast: false
-      matrix: {k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]}
+      matrix: {k: [2, 5, 12, 19]}
     steps:
       - uses: actions/checkout@v4
       - name: ffmpeg, не дольше полутора минут на попытку
-        run: for t in 1 2 3 4 5 6; do command -v ffmpeg && exit 0; sudo timeout 60 apt-get update -q; sudo timeout 90 apt-get install -yq --no-install-recommends ffmpeg; sudo dpkg --configure -a; done; command -v ffmpeg
+        run: set +e; for t in 1 2 3 4 5 6; do command -v ffmpeg && exit 0; sudo timeout 60 apt-get update -q; sudo timeout 90 apt-get install -yq --no-install-recommends ffmpeg; sudo dpkg --configure -a; done; command -v ffmpeg
       - run: python3 make.py share ${{ matrix.k }} 20 240
       - if: always()
         uses: actions/upload-artifact@v4
@@ -21,13 +21,18 @@ jobs:
   film:
     needs: video
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 200
     permissions: {contents: write, actions: read}
     steps:
       - uses: actions/checkout@v4
-      - run: for t in 1 2 3 4 5 6; do command -v ffmpeg && exit 0; sudo timeout 60 apt-get update -q; sudo timeout 90 apt-get install -yq --no-install-recommends ffmpeg; sudo dpkg --configure -a; done; command -v ffmpeg
+      - run: set +e; for t in 1 2 3 4 5 6; do command -v ffmpeg && exit 0; sudo timeout 60 apt-get update -q; sudo timeout 90 apt-get install -yq --no-install-recommends ffmpeg; sudo dpkg --configure -a; done; command -v ffmpeg
+      - name: ждём первую сборку
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: for i in $(seq 1 170); do x=$(gh api repos/${{ github.repository }}/actions/runs/52589158652 --jq .status); echo "$x"; [ "$x" = completed ] && exit 0; sleep 60; done; exit 1
       - uses: actions/download-artifact@v4
         with: {path: out, pattern: "s*", merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {path: out, pattern: "s*", merge-multiple: true, run-id: "52589158652", github-token: "${{ github.token }}"}
       - run: |
           for i in $(seq 0 239); do test -s out/p$i.mp4 || { echo "нет куска $i"; exit 1; }; echo "file 'p$i.mp4'"; done > out/list.txt
           cp mix.flac out/mix.flac
