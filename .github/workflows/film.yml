@@ -10,13 +10,13 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: {include: [{n: a00, r: "0-907", i: 0, N: 14}, {n: a01, r: "0-907", i: 1, N: 14}, {n: a02, r: "0-907", i: 2, N: 14}, {n: a03, r: "0-907", i: 3, N: 14}, {n: a04, r: "0-907", i: 4, N: 14}, {n: a05, r: "0-907", i: 5, N: 14}, {n: a06, r: "0-907", i: 6, N: 14}, {n: a07, r: "0-907", i: 7, N: 14}, {n: a08, r: "0-907", i: 8, N: 14}, {n: a09, r: "0-907", i: 9, N: 14}, {n: a10, r: "0-907", i: 10, N: 14}, {n: a11, r: "0-907", i: 11, N: 14}, {n: a12, r: "0-907", i: 12, N: 14}, {n: a13, r: "0-907", i: 13, N: 14}, {n: b00, r: "14208-14368", i: 0, N: 3}, {n: b01, r: "14208-14368", i: 1, N: 3}, {n: b02, r: "14208-14368", i: 2, N: 3}, {n: c00, r: "15293-15499", i: 0, N: 3}, {n: c01, r: "15293-15499", i: 1, N: 3}, {n: c02, r: "15293-15499", i: 2, N: 3}]}
+      matrix: {include: [{name: a00, r: "0-907", i: 0, total: 14}, {name: a01, r: "0-907", i: 1, total: 14}, {name: a02, r: "0-907", i: 2, total: 14}, {name: a03, r: "0-907", i: 3, total: 14}, {name: a04, r: "0-907", i: 4, total: 14}, {name: a05, r: "0-907", i: 5, total: 14}, {name: a06, r: "0-907", i: 6, total: 14}, {name: a07, r: "0-907", i: 7, total: 14}, {name: a08, r: "0-907", i: 8, total: 14}, {name: a09, r: "0-907", i: 9, total: 14}, {name: a10, r: "0-907", i: 10, total: 14}, {name: a11, r: "0-907", i: 11, total: 14}, {name: a12, r: "0-907", i: 12, total: 14}, {name: a13, r: "0-907", i: 13, total: 14}, {name: b00, r: "14208-14368", i: 0, total: 3}, {name: b01, r: "14208-14368", i: 1, total: 3}, {name: b02, r: "14208-14368", i: 2, total: 3}, {name: c00, r: "15293-15499", i: 0, total: 3}, {name: c01, r: "15293-15499", i: 1, total: 3}, {name: c02, r: "15293-15499", i: 2, total: 3}]}
     steps:
       - uses: actions/checkout@v4
       - run: set +e; for t in 1 2 3 4 5 6; do command -v ffmpeg && exit 0; sudo timeout 60 apt-get update -q; sudo timeout 90 apt-get install -yq --no-install-recommends ffmpeg; sudo dpkg --configure -a; done; command -v ffmpeg
-      - run: for t in 1 2; do RANGES=${{ matrix.r }} python3 make.py part ${{ matrix.i }} ${{ matrix.N }} && break; done; mv out/p${{ matrix.i }}.mp4 out/${{ matrix.n }}.mp4
+      - run: for t in 1 2; do RANGES=${{ matrix.r }} python3 make.py part ${{ matrix.i }} ${{ matrix.total }} && break; done; mv out/p${{ matrix.i }}.mp4 out/${{ matrix.name }}.mp4
       - uses: actions/upload-artifact@v4
-        with: {name: "${{ matrix.n }}", path: "out/${{ matrix.n }}.mp4", retention-days: 5, compression-level: 0, overwrite: true}
+        with: {name: "${{ matrix.name }}", path: "out/${{ matrix.name }}.mp4", retention-days: 5, compression-level: 0, overwrite: true}
   film:
     needs: video
     runs-on: ubuntu-latest
