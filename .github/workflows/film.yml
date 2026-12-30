@@ -6,35 +6,27 @@ env: {CHROME: /usr/bin/google-chrome, WAIT: "3600"}
 jobs:
   video:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: {k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59]}
-    steps:
-      - uses: actions/checkout@v4
-      - name: ffmpeg, не дольше полутора минут на попытку
-        run: set +e; for t in 1 2 3 4 5 6; do command -v ffmpeg && exit 0; sudo timeout 60 apt-get update -q; sudo timeout 90 apt-get install -yq --no-install-recommends ffmpeg; sudo dpkg --configure -a; done; command -v ffmpeg
-      - run: python3 make.py share ${{ matrix.k }} 60 240
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: "s${{ matrix.k }}", path: "out/p*.mp4", retention-days: 5, compression-level: 0, overwrite: true}
-  film:
-    needs: video
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions: {contents: write, actions: read}
+      matrix: {include: [{n: a00, r: "0-907", i: 0, N: 14}, {n: a01, r: "0-907", i: 1, N: 14}, {n: a02, r: "0-907", i: 2, N: 14}, {n: a03, r: "0-907", i: 3, N: 14}, {n: a04, r: "0-907", i: 4, N: 14}, {n: a05, r: "0-907", i: 5, N: 14}, {n: a06, r: "0-907", i: 6, N: 14}, {n: a07, r: "0-907", i: 7, N: 14}, {n: a08, r: "0-907", i: 8, N: 14}, {n: a09, r: "0-907", i: 9, N: 14}, {n: a10, r: "0-907", i: 10, N: 14}, {n: a11, r: "0-907", i: 11, N: 14}, {n: a12, r: "0-907", i: 12, N: 14}, {n: a13, r: "0-907", i: 13, N: 14}, {n: b00, r: "14208-14368", i: 0, N: 3}, {n: b01, r: "14208-14368", i: 1, N: 3}, {n: b02, r: "14208-14368", i: 2, N: 3}, {n: c00, r: "15293-15499", i: 0, N: 3}, {n: c01, r: "15293-15499", i: 1, N: 3}, {n: c02, r: "15293-15499", i: 2, N: 3}]}
     steps:
       - uses: actions/checkout@v4
       - run: set +e; for t in 1 2 3 4 5 6; do command -v ffmpeg && exit 0; sudo timeout 60 apt-get update -q; sudo timeout 90 apt-get install -yq --no-install-recommends ffmpeg; sudo dpkg --configure -a; done; command -v ffmpeg
+      - run: for t in 1 2; do RANGES=${{ matrix.r }} python3 make.py part ${{ matrix.i }} ${{ matrix.N }} && break; done; mv out/p${{ matrix.i }}.mp4 out/${{ matrix.n }}.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.n }}", path: "out/${{ matrix.n }}.mp4", retention-days: 5, compression-level: 0, overwrite: true}
+  film:
+    needs: video
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {contents: write, actions: read}
+    steps:
       - uses: actions/download-artifact@v4
-        with: {path: out, pattern: "s*", merge-multiple: true}
+        with: {path: r, merge-multiple: true}
       - run: |
-          for i in $(seq 0 239); do test -s out/p$i.mp4 || { echo "нет куска $i"; exit 1; }; echo "file 'p$i.mp4'"; done > out/list.txt
-          cp mix.flac out/mix.flac
-          python3 make.py mux
-          mkdir /tmp/r && cd /tmp/r && split -b 45M -d "$GITHUB_WORKSPACE/out/film.mp4" film.part
-          sha256sum "$GITHUB_WORKSPACE/out/film.mp4" | cut -d' ' -f1 > sha.txt
-          git init -q -b city-3d-film && git config user.name bot && git config user.email bot@users.noreply.github.com
-          git add . && git commit -qm "Готовый фильм"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" city-3d-film
+          cd r && test $(ls *.mp4 | wc -l) = 20 && sha256sum *.mp4 > sha.txt
+          git init -q -b city-3d-fix && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add . && git commit -qm "Новые куски"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" city-3d-fix

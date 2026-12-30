@@ -10,11 +10,9 @@ const FLM=[],FC={mess:1};let klass,FLO,hush;
 FLM.push(()=>{/* 1. ГОЛУБЬ */
 sP(0,SH('square',[2.2,9.6,9.5,.1,8.7,-1.7,.62],[1.2,9.2,8.0,0,9.0,-1.7,.62],(u,t)=>{const k=out(seg(u,.15,1.55)),L=u>1.55?Math.exp(-(u-1.55)*5)*sin((u-1.55)*22):0;may(t,{lk:0,lid:.75,brow:u>1.6?.5:0,on:H=>pig3(c_(H,T_(lerp(5,0,k),lerp(4.2,.95,k)-abs(L)*.12,lerp(3,.05,k)),M4.S(.5)),k<1?{t,flap:t*26,fly:1,eyes:'wide',by:-.4*(1-k)}:{t,lid:.55,lk:sin(u*2)*.8,turn:u>2?.4*sin(u*3):0,wing:max(0,1-(u-1.55)*4)})},null)},{dof:.6,fd:1}));
 c('g01_01',2,SH('square',[0,7.4,1.5,0,3.6,15,.8],[0,10.5,-1,0,2.6,15,.85],(u,t)=>{mob(crowdL(),t,{yaw:PI});hero(t,HX,HZ_,PI,{lid:.9,lv:-.6,lk:0,s:.92})},{dof:.25,deep:6}));
-c('g01_01',3,SH('square',[9,17,-9,0,2,15,.8],[-6,15,-10,0,2.5,15,.8],(u,t)=>{mob(crowdL(),t,{yaw:PI});mR('mayor',0,TY,-1.75,0,.95,{t,back:1,on:H=>pig3(c_(headTop(H)),{t,by:0,lid:.6})})},{dof:.1,deep:12}));
-c('g01_01',4,SH('square',[-3.4,4.0,-1.2,-.4,3.75,7,.55],[2.0,4.0,-1.2,1.2,3.75,7,.55],(u,t)=>{mob(crowdL().filter(q=>q[2]>9),t,{yaw:PI});[['c3',-4.2,.66],['c2',-2.1,.62],['c1',0,.66],['c4',2.1,.62],['vit',4.2,.66]].forEach(([n,x,s],i)=>mR(n,x,0,7+(i%2)*.5,PI,s,{t,k:i,lid:.62,lk:0,m:'flat',sweat:i===2?1:0,bob:i===2?-abs(sin(t*18))*3:0}))},{dof:.9}));
-c('g01_02',1,SH('square',[-3.4,8.0,9.6,.1,8.9,-1.7,.62],0,(u,t)=>may(t,{angry:.01,nod:0,handR:[185,-300-20*sin(t*3)],fR:1},{lk:.8,turn:.5}),{fd:1}));
-c('g01_02',2,SH('square',[.5,4.3,-1,.1,3.9,7,.62],[.3,4.2,.4,.1,4.0,7,.6],(u,t)=>{mob(crowdL(),t,{yaw:PI});hero(t,HX,HZ_,PI,{lid:1,lv:-.7,m:u>.7?'smile':'flat',brow:1,s:.92,tilt:.03*sin(t*20)*(u>.7?1:0)})},{dof:1.1,fd:1.2}));
-c('g01_03',1,SH('square',[1.6,11.2,4.6,.05,10.2,-1.7,.55],[.8,10.9,3.6,.05,10.3,-1.7,.55],(u,t)=>{const k=u*2.2,sq=seg(u,1.3,1.6);may(t,{lid:.75},{by:u<1.3?sin(k*2.2)*1.1:0,lid:lerp(.7,.4,sq),wing:u<1.3?.35+.3*sin(t*16):0,turn:0,closed:u>1.9})},{fd:.6,dof:.8}));
+c('g01_01',3,SH('square',[-3.4,4.0,-1.2,-.4,3.75,7,.55],[2.0,4.0,-1.2,1.2,3.75,7,.55],(u,t)=>{mob(crowdL().filter(q=>q[2]>9),t,{yaw:PI});[['c3',-4.2,.66],['c2',-2.1,.62],['c1',0,.66],['c4',2.1,.62],['vit',4.2,.66]].forEach(([n,x,s],i)=>mR(n,x,0,7+(i%2)*.5,PI,s,{t,k:i,lid:.62,lk:0,m:'flat',sweat:i===2?1:0,bob:i===2?-abs(sin(t*18))*3:0}))},{dof:.9}));
+c('g01_00',1,SH('square',[1.8,5.6,24.5,-.4,4.1,10,.56],[.8,5.3,22.5,.3,4.2,10,.55],(u,t)=>{mob(crowdL().filter(q=>q[2]<9),t,{yaw:0});const x=lerp(-4.2,1.2,u/2.6);man('c1',x+2.1,0,10,.9,{t,walk:u*8,turn:.9,eyes:'wide',lk:.6,m:'sad',sadb:1,sweat:1,k:1});man('suh',x-1.1,0,10.4,1.05,{t,walk:u*8,turn:.9,lk:.7,...suO({handR:[210,-400],fR:1,poR:'grab'})})},{dof:.6,deep:3}));
+c('g01_00',2,SH('square',[.5,4.3,-1,.1,3.9,7,.62],[.3,4.2,.4,.1,4.0,7,.6],(u,t)=>{mob(crowdL(),t,{yaw:PI});hero(t,HX,HZ_,PI,{lid:1,lv:-.7,m:u>.7?'smile':'flat',brow:1,s:.92,tilt:.03*sin(t*20)*(u>.7?1:0)})},{dof:1.1,fd:1.2}));
 c('g01_04',1,SH('square',[4.6,3.8,14.5,.5,7.4,-1.2,.62,-.04],[3.0,4.0,13,.3,7.6,-1.2,.62,-.02],(u,t)=>{may(t,{handL:[-200,-420-16*sin(t*4)],handR:[200,-420+16*sin(t*4)],fL:1,fR:1},{closed:1});for(let i=0;i<7;i++)mR(['c1','c2','c3','c4','bab2','ded','c1'][i],-7.5+i*2.5,0,4.5,0,.66,{t,k:i,back:1})},{dof:.3,deep:8}));
 c('g01_05',1,SH('square',[-1.4,11.1,3.9,.05,10.6,-1.7,.5],[-.9,10.9,3.4,.05,10.6,-1.7,.5],(u,t)=>{const p=seg(u,.2,1.0),k=u>1.05;may(t,{lid:.75},{eyes:k?'joy':'wide',bob:0,tilt:k?0:.05*sin(t*40)*p,wing:.2+p*.5*(k?0:1),bow:-.12*p*(k?0:1)})},{fd:.6,dof:.9,shake:.01}));
 c('g01_05',1,SH('square',[.4,8.6,6.6,.0,8.55,-1.6,.55],[.2,8.4,5.2,.0,8.4,-1.6,.5],(u,t)=>{const k=io(seg(u,.25,1.7)),a=lerp(1.35,-.16,k),r=1.2;may(t,{lid:.95,still:1,k:1,eyes:'wide',lv:u>1.7?.35:-.2*0+lerp(-1,.3,k),lk:0,on:H=>{EGG(c_(H,T_(.12*sin(k*9)*(1-k),sin(a)*r,cos(a)*r+.05),M4.Z(k*7)),.62)}},{lk:0,lv:1,bow:.35})},{fd:1,dof:.7}),1.25);
@@ -27,7 +25,7 @@ sP(A('g01_07')-.75,SH('square',[.5,4.3,1.6,.05,4.1,7,.5],[.1,4.2,2.6,.05,4.15,7,
 sP(Z('g01_07')+.35,SH('square',[0,10,-2.4,0,2.8,11,.8],[0,7,.4,0,3.0,10,.75],(u,t)=>{const k=out(seg(u,.1,.5));mob(crowdL(),t,{yaw:(x,z)=>{const a=face2(HX,HZ_)(x,z);let d=((a-PI)%(2*PI)+3*PI)%(2*PI)-PI;return PI+d*k}});hero(t,HX,HZ_,PI,{eyes:'wide',lk:u>.7?sin(u*9):0,m:'o',s:.92})},{dof:.4,deep:5}));
 sP(Z('g01_07')+1.6,SH('square',[-1.5,7.6,7,0,8.7,-1.7,.65,.05],0,(u,t)=>{redS(t);may(t,{angry:1,eyes:'wide',lv:.4,handR:[210,-420],poR:'point',fR:1},{eyes:'wide',turn:.4*sin(u*7),lid:1})},{fd:1}));
 c('g01_08',1,SH('square',[0,15,13.5,0,1.5,7.5,.75],[0,12,11.5,0,2.4,7.3,.7],(u,t)=>{redS(t);mob(crowdL().filter(q=>q[2]<13),t,{yaw:face2(HX,HZ_)});hero(t,HX,HZ_,0,{eyes:'wide',lv:-.7,m:'flat',s:.92,sweat:1})},{dof:.2,deep:6}));
-c('g01_08',2,SH('square',[-.9,3.6,13.8,0,4.1,7,.5,.05],[-.4,3.8,12.4,0,4.2,7,.48,.02],(u,t)=>{redS(t);mob(crowdL().filter(q=>!(q[2]>HZ_-1&&abs(q[0])<3)),t,{yaw:face2(HX,HZ_)});hero(t,HX,HZ_,0,{eyes:'wide',lk:u<.8?sin(u*7):0,m:u>1.4?'sad':'flat',s:.92,sweat:1,sadb:1})},{dof:1.2,fd:1.2}))});
+w('g01_08','засмеялся',SH('square',[-.9,3.6,13.8,0,4.1,7,.5,.05],[-.4,3.8,12.4,0,4.2,7,.48,.02],(u,t)=>{redS(t);mob(crowdL().filter(q=>!(q[2]>HZ_-1&&abs(q[0])<3)),t,{yaw:face2(HX,HZ_)});hero(t,HX,HZ_,0,{eyes:'wide',lk:u<.8?sin(u*7):0,m:u>1.4?'sad':'flat',s:.92,sweat:1,sadb:1})},{dof:1.2,fd:1.2}))});
 
 /* 2. БАНКА */
 const SQZ=14,back2=t=>mob(crowdL().filter(q=>q[2]<11&&q[2]>4),t,{yaw:0});
@@ -260,7 +258,7 @@ c('g07_17',1,cT({sadb:1,m:'smile',lid:.95,lk:-.7},{d:7.0}),-.2);
 c('g07_18',1,cV({lid:.7,lk:.6},{d:4.0,dx:.9}),-.15);
 c('g07_19',1,cT((u)=>({lid:.7,lk:-.7,brow:1.4,m:'flat',tilt:-.05}),{d:6.6}),-.15);
 c('g07_20',1,cVT({brow:.6},{m:'smile'},{b:[3.2,10.4,9.6,3.9,9.6,0,.54]}),-.2);
-c('g07_20',2,cV({handL:[-60,-460],lid:.7,lk:.7},{d:3.8,dx:.8}))});
+c('g07_20',2,cV({lid:.7,lk:.7},{d:3.8,dx:.8}))});
 
 /* 8. ОПЕРАЦИЯ «ХИ» */
 const HM={c:['#8fc0f0','#5a8fd0','#3a5f98'],deco:null,dk:'hm'},LAF=(t,k=0,o={})=>({eyes:'joy',m:'grin',yell:1,talk:.45+.45*abs(sin(t*9+k)),bob:-9*abs(sin(t*9+k)),rot:.05*sin(t*4+k),...o}),
@@ -292,7 +290,7 @@ c('g08_06',1,cap8('2',(u,t)=>{man('vera',4.2,0,.6,.78,{t,turn:-.6,lk:-.8,lid:.65
 c('g08_06',2,vR([0,4.6,13,0,3.4,1,.6],0,(u,t)=>{const k=seg(u,.2,.8),f=seg(u,.8,1.2);man('vera',4.6,0,.4,.78,{t,turn:-.6,lk:-.8,lid:.65});const x=lerp(-5,0,k);bike(c_(T_(x,0,1.4),M4.Z(-f*1.35),M4.S(.95)),t*(1-f));xf(c_(T_(x-f*.6,1.0*(1-f)+.7*f,1.8),M4.Z(-f*1.5)),()=>hero(t,0,0,.5,{s:.85,sq:f>.5,m:'o',eyes:'wide',hL:[-1.5,3.2,.8],hR:[1.5,3.2,.8],poL:'open',poR:'open'}));dustp(u-1.15,1.6,.5,1.6)},{shake:.03,sd:1}));
 c('g08_06',3,CK('vroom',(u)=>({m:'smile',lid:.7,brow:1.4,lk:u>.7?.9:0,hR:[.8,3.0,1.6],poR:'thumb'}),{d:7.6,z:1.6}));
 c('g08_06',4,vR([2,5.4,13,.4,3.6,1,.6,.05],0,(u,t)=>{const f=seg(u,.35,.9),y=sin(f*PI)*3;man('vera',4.8,0,.2,.78,{t,turn:-.6,lk:-.8,lid:.6});bike(c_(T_(-2+f*2.4,y,1.0),M4.Z(-f*4.2),M4.S(.95)),t);xf(c_(T_(-.6+f*3.2,y*1.3+.6*(f>=1),2.2),M4.Z(-f*4.7)),()=>hero(t,0,0,.3,{s:.85,eyes:'wide',m:'o',yell:1,hL:[-1.7,3.4,.6],hR:[1.7,3.4,.6],poL:'open',poR:'open'}));dustp(u-.95,1.2,.4,1.6)},{shake:.04}));
-c('g08_06',5,vR([-1.2,4.6,12,0,3.0,1.4,.58],[-.4,4.2,10.4,0,2.8,1.4,.56],(u,t)=>{const f=seg(u,1.3,1.65);hero(t,0,1.4,.1,{y:-1.5,s:.9,lid:.7,lk:u<1.2?.9:0,eyes:u>1.0&&u<1.4?'wide':0,m:'flat',sadb:u>1.7,sq:u>1.6&&u<1.9});bike(c_(T_(lerp(3.4,.3,f),lerp(0,3.6,f*(1-f)*2)+f*1.1,lerp(1.4,2.6,f)),M4.Z(f*1.4+.03*sin(t*9)*(1-f)),M4.S(.95)),0);dustp(u-1.62,0,1.5,2.4);man('vera',-4.4,0,0,.78,{t,turn:.6,lk:.8,lid:.6})}));
+c('g08_06',5,vR([-1.2,4.6,12,0,3.0,1.4,.58],[-.4,4.2,10.4,0,2.8,1.4,.56],(u,t)=>{const f=seg(u,1.3,1.65);hero(t,0,1.4,.1,{y:-1.5,s:.9,lid:.7,lk:u<1.2?.9:0,eyes:u>1.0&&u<1.4?'wide':0,m:'flat',sadb:u>1.7,sq:u>1.6&&u<1.9});bike(c_(T_(lerp(3.4,.3,f),lerp(0,3.6,f*(1-f)*2)-f*.35,lerp(1.4,3.6,min(1,f*2.5))),M4.Z(f*1.4+.03*sin(t*9)*(1-f)),M4.S(.95)),0);dustp(u-1.62,0,1.5,2.4);man('vera',-4.4,0,0,.78,{t,turn:.6,lk:.8,lid:.6})}));
 c('g08_07',1,cVR({lk:-.3,lv:-.5,handR:[120,-420],fR:1,poR:'grab'},{d:8.4,dx:.2,fg:(u,t)=>{const M=c_(T_(2.95,3.45,2.4),M4.Z(.3));put(box(.9,.3,.05,.12),M,'#f0b48a');put(box(.3,.26,.07,.03),M,'#ffe0c4',{lw:0})}}),-.2);
 const cmV=(t,co={},vo={})=>{camel(-3.2,0,-.2,.86,{t,hat:1,coat:1,lid:.45,...co});if(vo!==null)man('vera',2.9,0,1.4,.78,{t,turn:-.6,lk:-.8,lid:.65,say:'V',...vo})};
 c('g08_08',1,cap8('3',(u,t)=>man('vera',2.9,0,1.4,.78,{t,lid:.65,turn:u>1?-.6:0,lk:u>1?-.8:0})));
