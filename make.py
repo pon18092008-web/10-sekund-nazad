@@ -25,7 +25,7 @@ def page(n,q,t=500):
     p.terminate();p.wait();shutil.rmtree(d,ignore_errors=True)
 m=sys.argv[1]
 def video(only=None,N=4):
-    c=[F*i//N for i in range(N+1)]
+    o=int(RG.split('-')[0]) if RG and '_' not in RG else 0;c=[o+F*i//N for i in range(N+1)]   # один диапазон RANGES: рисуем именно его кадры
     def one(i):
         n=f'p{i}';enc[n]=subprocess.Popen(['ffmpeg','-v','error','-y','-f','image2pipe','-c:v','mjpeg','-r',str(FPS),'-i','-','-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-threads','2',f'out/{n}.mp4'],stdin=-1);page(n,f'm=video&a={c[i]}&b={c[i+1]}&r={RG}&fps={FPS}',int(os.environ.get('WAIT',120+(c[i+1]-c[i])*.7)));enc[n].poll() is None and(enc[n].kill(),enc[n].wait())
     with ThreadPoolExecutor(N) as e:list(e.map(one,range(N) if only is None else [only]))

@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: {include: [{name: a00, r: "0-907", i: 0, total: 14}, {name: a01, r: "0-907", i: 1, total: 14}, {name: a02, r: "0-907", i: 2, total: 14}, {name: a03, r: "0-907", i: 3, total: 14}, {name: a04, r: "0-907", i: 4, total: 14}, {name: a05, r: "0-907", i: 5, total: 14}, {name: a06, r: "0-907", i: 6, total: 14}, {name: a07, r: "0-907", i: 7, total: 14}, {name: a08, r: "0-907", i: 8, total: 14}, {name: a09, r: "0-907", i: 9, total: 14}, {name: a10, r: "0-907", i: 10, total: 14}, {name: a11, r: "0-907", i: 11, total: 14}, {name: a12, r: "0-907", i: 12, total: 14}, {name: a13, r: "0-907", i: 13, total: 14}, {name: b00, r: "14208-14368", i: 0, total: 3}, {name: b01, r: "14208-14368", i: 1, total: 3}, {name: b02, r: "14208-14368", i: 2, total: 3}, {name: c00, r: "15293-15499", i: 0, total: 3}, {name: c01, r: "15293-15499", i: 1, total: 3}, {name: c02, r: "15293-15499", i: 2, total: 3}]}
+      matrix: {include: [{name: b00, r: "14208-14368", i: 0, total: 5}, {name: b01, r: "14208-14368", i: 1, total: 5}, {name: b02, r: "14208-14368", i: 2, total: 5}, {name: b03, r: "14208-14368", i: 3, total: 5}, {name: b04, r: "14208-14368", i: 4, total: 5}, {name: c00, r: "15293-15499", i: 0, total: 7}, {name: c01, r: "15293-15499", i: 1, total: 7}, {name: c02, r: "15293-15499", i: 2, total: 7}, {name: c03, r: "15293-15499", i: 3, total: 7}, {name: c04, r: "15293-15499", i: 4, total: 7}, {name: c05, r: "15293-15499", i: 5, total: 7}, {name: c06, r: "15293-15499", i: 6, total: 7}]}
     steps:
       - uses: actions/checkout@v4
       - run: set +e; for t in 1 2 3 4 5 6; do command -v ffmpeg && exit 0; sudo timeout 60 apt-get update -q; sudo timeout 90 apt-get install -yq --no-install-recommends ffmpeg; sudo dpkg --configure -a; done; command -v ffmpeg
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {path: r, merge-multiple: true}
       - run: |
-          cd r && test $(ls *.mp4 | wc -l) = 20 && sha256sum *.mp4 > sha.txt
+          cd r && test $(ls *.mp4 | wc -l) = 12 && sha256sum *.mp4 > sha.txt
           git init -q -b city-3d-fix && git config user.name bot && git config user.email bot@users.noreply.github.com
           git add . && git commit -qm "Новые куски"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" city-3d-fix
