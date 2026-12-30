@@ -61,7 +61,7 @@ const H=c_(B,T_(0,2.28,.12),M4.X(-bow*.35-(o.fly?.3:0)+(o.nod||0)),M4.Y((o.turn|
 put(G3.ball,H,'#7f97c6',{...fu,k:6,fc:faceTex('pig'+(WN++),256,()=>{g.setTransform(128/98,0,0,128/98,128,128);const e={lid:o.lid??.62,lk:o.lk||0,lv:o.lv||0,bl:o.closed?1:blink(t,7)};for(const x of[-42,42]){el(x,-6,35,37,'#fff',0)}if(o.eyes==='wide'){wide(-42,-6,e);wide(42,-6,e)}else if(o.eyes==='joy')ln('M-68 6Q-42 -34 -16 6M16 6Q42 -34 68 6',13);else{lazy(-42,-18,25,34,e);lazy(42,-18,25,34,e)}if(o.angry)ln('M-78 -52L-16 -34M78 -52L16 -34',13)})});
 for(const y of[0,1])put(tube([[0,-.2-y*.09,.86],[0,-.24-y*.12-(o.talk||0)*y*.3,1.2],[0,-.36-y*.06-(o.talk||0)*y*.4,1.42]].map(p=>M4.pt(H,p)),(.17-y*.05)*mS(M)*.8,8,.05*mS(M)),I,y?'#e8702a':'#ff9a4a',{ro:.4,sp:.5});for(const s of[-1,1])put(G3.ball,c_(H,T_(s*.1,-.1,1.0),M4.S(.12,.1,.1)),'#ffffff',{ro:.8});
 if(o.cap){const C_=c_(H,T_(0,.12,0),M4.S(.98));put(G3.t_mil,C_,'#55637f',{ro:.7,sp:.2});const P=[];for(let i=0;i<=16;i++){const a=i/16*2*PI;P.push(M4.pt(C_,[sin(a)*1.13,.6,cos(a)*1.11]))}put(tube(P,.09*mS(M)*.72,30),I,'#c93a3a',{ro:.5});put(G3.ball,c_(C_,T_(0,1.0,1.12),M4.S(.2,.2,.08)),'#ffd24a',{ro:.2,sp:1.2})}
-if(o.hold)o.hold(c_(B,T_(0,.0,.35)));return H}
+if(o.knit)knit(c_(H,T_(0,-.22,-.02),M4.X(-.12),M4.S(1.12)),o.knit);if(o.hold)o.hold(c_(B,T_(0,.0,.35)));return H}
 const pig=(X,Y,Zz,s,o={})=>pig3(c_(T_(X,Y,Zz),M4.S(s)),o);
 const headTop=(Hm,h=.95)=>c_(Hm,T_(0,h,.05),M4.S(.5));     // голубь на голове: кладём в крючок on
 // ---- банка со смехом

@@ -22,6 +22,7 @@ srv=ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_for
 def page(n,q,t=500):
     ev[n]=threading.Event();d=tempfile.mkdtemp();p=subprocess.Popen([CH,'--headless=new',*(['--no-sandbox'] if os.environ.get('CI') else []),f'--user-data-dir={d}','--no-first-run','--enable-unsafe-swiftshader',*os.environ.get('CHROME_ARGS','').split(),'--ignore-gpu-blocklist','--disable-extensions','--disable-background-timer-throttling',f'http://127.0.0.1:{srv.server_port}/render.html?n={n}&{q}'],stdout=-3,stderr=-3)
     if not ev[n].wait(t):bad.append(n);print('не дождался',n)
+    if bad:import time;time.sleep(1)
     p.terminate();p.wait();shutil.rmtree(d,ignore_errors=True)
 m=sys.argv[1]
 def video(only=None,N=4):
@@ -38,7 +39,7 @@ if m=='sheet':
 if m in('bench','prof'):page('bench','m='+m+'&ts='+sys.argv[2],300)
 if m=='holes':page('h'+sys.argv[3],'m=holes&ts='+sys.argv[2],540)
 if m=='list':page('shots.json','m=list',120)
-if m=='audio':page('music.wav','m=audio',900)
+if m=='audio':page('music.wav','m=audio&nm=1',900)
 if m=='video':
     with ThreadPoolExecutor(2) as e:list(e.map(lambda f:f(),[video,lambda:page('sound.wav','m=audio',300)]))
 if m=='part':video(int(sys.argv[2]),int(sys.argv[3]))
@@ -54,4 +55,5 @@ if m=='mux':
     rs=[(int(a)/FPS,int(b)/FPS) for a,b in(x.split('-') for x in RG.split('_'))] if RG else [(0,F/FPS)]
     fc=''.join(f'[1]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=in:d=0.08,afade=out:st={b-a-.25}:d=0.25[a{i}];' for i,(a,b) in enumerate(rs))+''.join(f'[a{i}]' for i in range(len(rs)))+f'concat={len(rs)}:v=0:a=1[a]'
     subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i','out/list.txt','-i','out/mix.flac','-filter_complex',fc,'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart','out/film.mp4'],check=True)
+if bad:import time;time.sleep(1)
 sys.exit(1 if bad else 0)

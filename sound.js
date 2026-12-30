@@ -1,4 +1,6 @@
 // Музыка и эффекты синтезируются здесь же, чужих записей нет. Считается кусками по 60 с и складывается.
+// NM: без синтезированной музыки, её место занимает score.py (мелодии VoiceGen)
+const NM=new URLSearchParams(location.search).get("nm")==="1";
 async function soundtrack(){const SR=48000,LEN=60,TAIL=8,N=Math.ceil(TOTAL*SR),ML=new Float32Array(N),MR=new Float32Array(N);
 const one=async S0=>{const S1=S0+LEN,x=new OfflineAudioContext(2,(LEN+TAIL)*SR,SR),out=x.createGain();out.connect(x.destination);events(x,out,SR,S0,S1);const b=await x.startRendering(),o=S0*SR;for(const[M,c]of[[ML,0],[MR,1]]){const d=b.getChannelData(c);for(let i=0;i<d.length&&o+i<N;i++)M[o+i]+=d[i]}};
 const st=[];for(let s=0;s<TOTAL;s+=LEN)st.push(s);await Promise.all([0,1,2,3].map(async()=>{while(st.length)await one(st.shift())}));
@@ -17,7 +19,7 @@ function noise(t,f0,f1,q,a,d,v,type='bandpass',wet=0,pan=0){t=max(0,t);if(off(t)
 function bed(a,b,f,q,v,type='bandpass',fa=.6,fb=.6){const s0=max(a,S0),s1=min(b,S1+.08);if(s1-s0<.2)return;const X=.08,s=x.createBufferSource(),l=x.createBiquadFilter(),n=x.createGain(),u=s0-S0,w=s1-S0;s.buffer=nb;s.loop=true;l.type=type;l.frequency.value=f;l.Q.value=q;n.gain.setValueAtTime(0,u);n.gain.linearRampToValueAtTime(v,u+min(s0===a?fa:X,(w-u)/2));n.gain.setValueAtTime(v,w-min(s1===b?fb:X,(w-u)/2));n.gain.linearRampToValueAtTime(0,w);s.connect(l);l.connect(n);n.connect(out);s.start(u,rnd(s0));s.stop(w)}
 const pluck=(t,m,v=.1,pan=0)=>{osc(t,hz(m),hz(m),.004,.45,v,'triangle',.4,pan);osc(t,hz(m+12),hz(m+12),.003,.16,v*.35,'sine',0,pan)};
 const bass=(t,m,v=.16,d=.35)=>osc(t,hz(m),hz(m),.008,d,v,'triangle');
-const pad=(t,ms,d,v=.03)=>ms.forEach((m,i)=>{for(const e of[-.06,.06])osc(t,hz(m+e),hz(m+e),d*.35,d*.75,v,'triangle',.6,(i%3-1)*.4)});
+const pad=(t,ms,d,v=.03)=>NM||ms.forEach((m,i)=>{for(const e of[-.06,.06])osc(t,hz(m+e),hz(m+e),d*.35,d*.75,v,'triangle',.6,(i%3-1)*.4)});
 const bell=(t,m,v=.12)=>{[1,2.76,5.4].forEach((k,i)=>osc(t,hz(m)*k,hz(m)*k,.003,2.2/(i+1),v/(i*2+1),'sine',.8))};
 const kick=(t,v=.35)=>osc(t,130,42,.003,.2,v),hat=(t,v=.03)=>noise(t,8000,9000,1,.002,.04,v,'highpass'),tick=(t,v=.08)=>fx('clock',t,.03+v*.7,0,'hit');
 const click=t=>{noise(t,2600,1500,3,.001,.05,.9);osc(t,900,300,.001,.06,.35);osc(t+.01,70,34,.005,.9,.5);osc(t+.02,1500,120,.02,.9,.08,'sine',1)};
@@ -25,27 +27,27 @@ const whoosh=(t,d=.4,v=.3)=>fx('whoosh',t,.04+v*.18),rwhoosh=(t,d=.6,v=.3)=>nois
 const bounce=(t,v=.3)=>fx('bounce',t,.14),boing=t=>fx('boing',t,.13),bonk=(t,v=.5)=>fx('bonk',t,v*.4);
 const horn=(t,d,v=.07)=>fx('horn',t,.05+v*1.4,d+.5),brake=(t,d,v=.13)=>fx('brake',t,.13,d+.6);
 const engine=(t,d,v=.14)=>{osc(t,62,88,d*.6,d*.5,v,'sawtooth');noise(t,180,320,1,d*.6,d*.5,v)};
-function groove(a,b,v=1,bpm=112,tr=0){const B=60/bpm/2,P=[[60,64,67,72],[55,62,67,71],[57,64,69,72],[53,60,65,69]];for(let i=0,t=a;t<b-.05;i++,t=a+i*B){const c=P[Math.floor(i/8)%4].map(m=>m+tr),k=i%8;pluck(t,c[[0,2,3,2,1,3,2,1][k]]+12,.055*v,k%2?.3:-.3);if(k===0||k===3||k===6)bass(t,c[0]-24,.17*v);if(k%2)hat(t,.022*v);if(k%4===2)noise(t,1800,1500,2,.002,.07,.09*v)}}
+function groove(a,b,v=1,bpm=112,tr=0){if(NM)return;const B=60/bpm/2,P=[[60,64,67,72],[55,62,67,71],[57,64,69,72],[53,60,65,69]];for(let i=0,t=a;t<b-.05;i++,t=a+i*B){const c=P[Math.floor(i/8)%4].map(m=>m+tr),k=i%8;pluck(t,c[[0,2,3,2,1,3,2,1][k]]+12,.055*v,k%2?.3:-.3);if(k===0||k===3||k===6)bass(t,c[0]-24,.17*v);if(k%2)hat(t,.022*v);if(k%4===2)noise(t,1800,1500,2,.002,.07,.09*v)}}
 const crash=t=>fx('clang',t,.2);
 const knock=(t,v=.5)=>fx('knock',t,.05+v*.2,0,'hit');
 const steps=(a,b,dt=.42,v=.12)=>fx('steps',a,.05+.25*v,b-a,'loop');
 const LUL=[[67,1.5],[72,.5],[71,1],[67,1],[69,1.5],[65,.5],[64,2],[65,1.5],[69,.5],[67,1],[64,1],[62,1.5],[64,.5],[60,2]],LC=[[48,55,64],[53,57,65],[53,60,69],[48,55,64]];
-const lul=(a,b,v=1,q=.44,full=0)=>{let t=a,i=0,bt=0;while(t<b-.2){const[m,d]=LUL[i%LUL.length];bell(t,m+12,.075*v);if(full)osc(t,hz(m),hz(m),.06,d*q*1.1,.06*v,'triangle',.7);t+=d*q;i++}for(let k=0,z=a;z<b-.4;k++,z+=4*q){pad(z,LC[k%4].map(x=>x+12),4*q,.024*v*(full?1.6:1));if(full)bass(z,LC[k%4][0],.1*v,1.2)}};
-const wal=(a,b,v=1,q=.36)=>{const M=[76,79,84,83,79,76,77,81,86,84,81,77,76,79,84,88,84,79,81,77,74,72,0,0],C=[48,53,48,55];for(let t=a,i=0;t<b-.3;t+=q,i++){const m=M[i%24],c=C[Math.floor(i/6)%4];if(m)osc(t,hz(m-5),hz(m-5),.03,q*1.5,.05*v,'triangle',.6);if(i%3===0)bass(t,c-5,.12*v,.3);else for(const k of[4+7,7+7,12+7])osc(t,hz(c-5+k),hz(c-5+k),.01,.14,.022*v,'triangle',.4)}};
-const oom=(a,b,v=1,q=.27)=>{const M=[43,0,38,0,43,0,38,0,45,0,40,0,43,0,38,0],H=[67,71,74,71,67,64,66,67];for(let t=a,i=0;t<b-.1;t+=q,i++){const m=M[i%16];if(m){osc(t,hz(m),hz(m)*.985,.02,.17,.17*v,'sawtooth',.15);osc(t,hz(m),hz(m),.02,.2,.2*v,'triangle')}else{hat(t,.05*v);for(const k of[59,62])osc(t,hz(k),hz(k),.005,.08,.03*v,'triangle')}if(i%2===0)pluck(t,H[(i/2)%8]+12,.07*v);if(i%4===0)kick(t,.22*v)}};
+const lul=(a,b,v=1,q=.44,full=0)=>{if(NM)return;let t=a,i=0,bt=0;while(t<b-.2){const[m,d]=LUL[i%LUL.length];bell(t,m+12,.075*v);if(full)osc(t,hz(m),hz(m),.06,d*q*1.1,.06*v,'triangle',.7);t+=d*q;i++}for(let k=0,z=a;z<b-.4;k++,z+=4*q){pad(z,LC[k%4].map(x=>x+12),4*q,.024*v*(full?1.6:1));if(full)bass(z,LC[k%4][0],.1*v,1.2)}};
+const wal=(a,b,v=1,q=.36)=>{if(NM)return;const M=[76,79,84,83,79,76,77,81,86,84,81,77,76,79,84,88,84,79,81,77,74,72,0,0],C=[48,53,48,55];for(let t=a,i=0;t<b-.3;t+=q,i++){const m=M[i%24],c=C[Math.floor(i/6)%4];if(m)osc(t,hz(m-5),hz(m-5),.03,q*1.5,.05*v,'triangle',.6);if(i%3===0)bass(t,c-5,.12*v,.3);else for(const k of[4+7,7+7,12+7])osc(t,hz(c-5+k),hz(c-5+k),.01,.14,.022*v,'triangle',.4)}};
+const oom=(a,b,v=1,q=.27)=>{if(NM)return;const M=[43,0,38,0,43,0,38,0,45,0,40,0,43,0,38,0],H=[67,71,74,71,67,64,66,67];for(let t=a,i=0;t<b-.1;t+=q,i++){const m=M[i%16];if(m){osc(t,hz(m),hz(m)*.985,.02,.17,.17*v,'sawtooth',.15);osc(t,hz(m),hz(m),.02,.2,.2*v,'triangle')}else{hat(t,.05*v);for(const k of[59,62])osc(t,hz(k),hz(k),.005,.08,.03*v,'triangle')}if(i%2===0)pluck(t,H[(i/2)%8]+12,.07*v);if(i%4===0)kick(t,.22*v)}};
 const tubaS=t=>[46,45,44,41].forEach((m,i)=>osc(t+i*.34,hz(m),hz(m-(i>2?1.5:.2)),.03,i>2?.75:.26,.2,'sawtooth',.25));
 // ===== «В этом городе запрещено смеяться» =====
 const B=SB,E=SE,w=WD,F=(k,i=1,d=0)=>B(k,i)-.12+d,gr=groove;
 const pop=(t,m=76)=>{fx('pop',t,.12);osc(t+.03,hz(m),hz(m),.003,.25,.07,'triangle',.4)},ding=(t,b=72)=>{fx('sparkle',t,.08);[0,4,7,12,16].forEach((m,i)=>bell(t+i*.055,b+m,.09));pad(t,[b-12,b-8,b-5,b],1.1,.045)},sadn=t=>{[64,63,60].forEach((m,i)=>osc(t+i*.28,hz(m),hz(m-.3),.02,.32,.07,'triangle',.4))},rise=(t,d=.5)=>osc(t,300,1000,d*.9,.1,.07,'triangle',.3),deep=(t,v=.35)=>{osc(t,82,48,.01,1.6,v);noise(t,240,90,1,.01,.6,v*.6,'lowpass')};
 // серьёзный город: сухой марш в миноре
-const march=(a,b,v=1,q=.36,tr=0)=>{const R=[45,41,43,40],M=[69,0,72,71,69,0,64,0,65,0,69,67,65,0,60,0,67,0,71,69,67,0,62,0,68,0,71,69,68,0,64,0];for(let t=a,i=0;t<b-.1;t+=q,i++){const r=R[Math.floor(i/8)%4]+tr,k=i%8,m=M[i%32];if(k%4===0)bass(t,r-12,.17*v,.4);if(k%2)for(const n of[12,15+(r%12===5||r%12===7?1:0),19])osc(t,hz(r+n),hz(r+n),.004,.12,.02*v,'triangle',.2);if(m)pluck(t,m+tr,.04*v,k%2?.2:-.2);if(k===4)noise(t,1700,1400,2,.002,.05,.05*v)}};
+const march=(a,b,v=1,q=.36,tr=0)=>{if(NM)return;const R=[45,41,43,40],M=[69,0,72,71,69,0,64,0,65,0,69,67,65,0,60,0,67,0,71,69,67,0,62,0,68,0,71,69,68,0,64,0];for(let t=a,i=0;t<b-.1;t+=q,i++){const r=R[Math.floor(i/8)%4]+tr,k=i%8,m=M[i%32];if(k%4===0)bass(t,r-12,.17*v,.4);if(k%2)for(const n of[12,15+(r%12===5||r%12===7?1:0),19])osc(t,hz(r+n),hz(r+n),.004,.12,.02*v,'triangle',.2);if(m)pluck(t,m+tr,.04*v,k%2?.2:-.2);if(k===4)noise(t,1700,1400,2,.002,.05,.05*v)}};
 // инспектор: крадущийся бас
-const sneak=(a,b,v=1,q=.3,tr=0)=>{const M=[38,0,41,0,43,44,43,0,41,0,38,0,36,37,38,0];for(let t=a,i=0;t<b-.1;t+=q,i++){const m=M[i%16];if(m){osc(t,hz(m+tr),hz(m+tr)*.99,.01,.2,.15*v,'triangle');osc(t,hz(m+12+tr),hz(m+12+tr),.005,.14,.035*v,'sawtooth',.2)}if(i%4===2)noise(t,2600,2200,3,.002,.04,.04*v);if(i%16===14)pluck(t,74+tr,.05*v,.3)}};
+const sneak=(a,b,v=1,q=.3,tr=0)=>{if(NM)return;const M=[38,0,41,0,43,44,43,0,41,0,38,0,36,37,38,0];for(let t=a,i=0;t<b-.1;t+=q,i++){const m=M[i%16];if(m){osc(t,hz(m+tr),hz(m+tr)*.99,.01,.2,.15*v,'triangle');osc(t,hz(m+12+tr),hz(m+12+tr),.005,.14,.035*v,'sawtooth',.2)}if(i%4===2)noise(t,2600,2200,3,.002,.04,.04*v);if(i%16===14)pluck(t,74+tr,.05*v,.3)}};
 // тема Веры: восемь нот, те же в воспоминании, на суде и в финале
 const VT=[[72,1],[76,1],[79,1.5],[77,.5],[76,1],[72,1],[74,2],[71,1],[74,1],[77,1.5],[76,.5],[74,1],[71,1],[72,2]],VC=[[48,55,64],[50,57,65],[43,55,62],[48,55,64]];
-const vera=(a,b,v=1,q=.5,full=0)=>{let t=a,i=0;while(t<b-.2){const[m,d]=VT[i%14];bell(t,m,.065*v);if(full)osc(t,hz(m),hz(m),.04,d*q*1.1,.055*v,'triangle',.7);t+=d*q;i++}for(let k=0,z=a;z<b-.3;k++,z+=4*q){pad(z,VC[k%4].map(x=>x+12),4*q,.026*v*(full?1.6:1));if(full){bass(z,VC[k%4][0],.12*v,.9);bass(z+2*q,VC[k%4][0]+7,.08*v,.5)}}};
+const vera=(a,b,v=1,q=.5,full=0)=>{if(NM)return;let t=a,i=0;while(t<b-.2){const[m,d]=VT[i%14];bell(t,m,.065*v);if(full)osc(t,hz(m),hz(m),.04,d*q*1.1,.055*v,'triangle',.7);t+=d*q;i++}for(let k=0,z=a;z<b-.3;k++,z+=4*q){pad(z,VC[k%4].map(x=>x+12),4*q,.026*v*(full?1.6:1));if(full){bass(z,VC[k%4][0],.12*v,.9);bass(z+2*q,VC[k%4][0]+7,.08*v,.5)}}};
 // архив: редкие колокольчики на длинных аккордах
-const dream=(a,b,v=1)=>{const C=[[45,52,57,60],[41,53,57,60],[48,55,60,64],[43,55,59,62]],M=[84,88,83,81,86,79,88,84];for(let t=a,i=0;t<b-.5;t+=2.6,i++){pad(t,C[i%4],min(2.9,b-t),.036*v);bell(t+.5,M[i%8],.028*v);bell(t+1.7,M[(i+3)%8]-12,.022*v)}};
+const dream=(a,b,v=1)=>{if(NM)return;const C=[[45,52,57,60],[41,53,57,60],[48,55,60,64],[43,55,59,62]],M=[84,88,83,81,86,79,88,84];for(let t=a,i=0;t<b-.5;t+=2.6,i++){pad(t,C[i%4],min(2.9,b-t),.036*v);bell(t+.5,M[i%8],.028*v);bell(t+1.7,M[(i+3)%8]-12,.022*v)}};
 const sir=(t,v=.12,l=0)=>fx('siren',t,v,l),ha=(n,t,v=.22,l=0)=>fx(n,t,v,l),coo=(t,v=.15)=>fx('coo',t,v),wing=(t,v=.16)=>fx('wings',t,v),jo=(t,v=.18)=>fx('jar_open',t,v),jz=(t,v=.2)=>fx('jar_close',t,v),gig=(t,v=.14,l=0)=>fx('jar_giggle',t,v,l);
 for(const l of Object.values(LN))if(l.sfx)fx('pff',l.start+.02,.38);
 // смена плана: лёгкий шорох, не в тихих местах

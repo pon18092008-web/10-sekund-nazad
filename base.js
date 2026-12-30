@@ -14,10 +14,11 @@ const set3=(bg,t,C={})=>{envReset();CTX={bg,...C};HUD=false;BASE=null;ROOT=null;
 const lp=(a,b,k)=>a.map((v,i)=>lerp(v,b[i]??v,k));
 const cam3=(c,t,o={})=>{const e=[c[0]+sin(t*.55)*.05,c[1]+sin(t*.7+1)*.04,c[2]],a=[c[3],c[4],c[5]],d=Math.hypot(...V.sub(a,e));CAMR={eye:e,at:a,fov:c[6]||.6,roll:c[7]||0,dof:o.dof??.5,deep:o.deep??2.5,mx:o.mx??16,focus:(o.focus??d)-(o.fd??0),near:o.near||.3,far:o.far||160}};
 // кадр: SH(место,[камера от],[камера до]|0,рисунок,{ease,shake,...})
-const SH=(bg,c0,c1,f,o={})=>(u,t)=>{const k=o.snap!=null?back(seg(u,o.snap,o.snap+.25)):io(u/max(.4,SHL));set3(bg,t,typeof o.C==='function'?o.C(u,t):o.C);const c=lp(c0,c1||c0,c1?k:0);if(!c1){c[0]+=(u/SHL-.5)*.25;c[2]-=u/SHL*.35}if(o.shake){const q=o.shake*(o.sd?Math.exp(-u*o.sd):1);c[0]+=sin(t*71)*q;c[1]+=cos(t*63)*q}cam3(c,t,o);f(u,t)};
+const PCH=L=>L>5?L/3:L*.52;
+const SH=(bg,c0,c1,f,o={})=>(u,t)=>{const k=o.snap!=null?back(seg(u,o.snap,o.snap+.25)):io(u/max(.4,SHL));set3(bg,t,typeof o.C==='function'?o.C(u,t):o.C);const c=lp(c0,c1||c0,c1?k:0);if(!c1){c[0]+=(u/SHL-.5)*.25;c[2]-=u/SHL*.35}if(!o.calm){const pz=o.np?1:SHL>2.3&&u>PCH(SHL)?1-.16*back(seg(u,PCH(SHL),PCH(SHL)+.2)):1,pz2=!o.np&&SHL>5&&u>PCH(SHL)*2?1+.2*back(seg(u,PCH(SHL)*2,PCH(SHL)*2+.22)):1,kz=(1+.1*(1-out(seg(u,0,.3))))*pz*pz2,sw=.018*sin(t*1.7)+.012*sin(t*2.9+1);for(let i=0;i<3;i++)c[i]=c[i+3]+(c[i]-c[i+3])*kz;c[0]+=sw*4;c[1]+=.05*sin(t*2.3);c[7]=(c[7]||0)+(o.np?0:.012*sin(t*1.3)+(pz<1?.02*(floor(SHL*7)%2?1:-1)*seg(u,PCH(SHL),PCH(SHL)+.2):0))}if(o.shake){const q=o.shake*(o.sd?Math.exp(-u*o.sd):1);c[0]+=sin(t*71)*q;c[1]+=cos(t*63)*q}cam3(c,t,o);f(u,t)};
 const PX=X=>960+X*100,PY=Y=>1030-Y*100;
 // человек в точке (X,Y,Z)
-const man=(n,X,Y,Zz,s,o={})=>{flushP();const z=Z0;Z0=Zz;const q={...PR[n],nm:n,x:PX(X),y:PY(Y),s,...o};if(q.back)delete q.deco;if(q.say){q.talk=max(q.talk||0,say(q.say,NOW)*.9);}who(q);flushP();Z0=z};
+const man=(n,X,Y,Zz,s,o={})=>{flushP();const z=Z0;Z0=Zz;const q={...PR[n],...o,nm:n,x:PX(X),y:PY(Y),s};if(q.back)delete q.deco;if(q.say){q.talk=max(q.talk||0,say(q.say,NOW)*.9);}who(q);flushP();Z0=z};
 const hero=(t,x,z,by=0,o={})=>{const q=o.s||1,f=()=>kid3({t,x:0,z:0,by,talk:say('K',t),lid:.8,...o});xf(c_(T_(x,o.y||0,z),M4.S(q)),f)};
 const mR=(n,X,Y,Zz,yaw,s,o={})=>{flushP();const q=[BASE,ROOT];BASE=c_(T_(X,Y,Zz),M4.Y(yaw));ROOT=null;man(n,0,0,0,s,o);[BASE,ROOT]=q};
 const noKettle=()=>false;
