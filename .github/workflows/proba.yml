@@ -1,0 +1,12 @@
+name: Проба серверов
+on: {push: {branches: [proba]}}
+permissions: {}
+jobs:
+  proba:
+    strategy:
+      fail-fast: false
+      matrix: {os: [ubuntu-latest, ubuntu-22.04, ubuntu-24.04-arm]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 3
+    steps:
+      - run: nproc; uname -m
