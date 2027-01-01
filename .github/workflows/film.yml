@@ -1,7 +1,7 @@
 name: Сборка фильма
-on: {push: {branches: [ny-film]}}
+on: {push: {branches: [klass-film]}}
 permissions: {contents: read, actions: read}
-concurrency: {group: nyfilm, cancel-in-progress: true}
+concurrency: {group: klassfilm, cancel-in-progress: true}
 env: {CHROME: /usr/bin/google-chrome, WAIT: "3600"}
 jobs:
   video:
@@ -35,6 +35,6 @@ jobs:
           python3 make.py mux
           mkdir /tmp/r && cd /tmp/r && split -b 45M -d "$GITHUB_WORKSPACE/out/film.mp4" film.part
           sha256sum "$GITHUB_WORKSPACE/out/film.mp4" | cut -d' ' -f1 > sha.txt
-          git init -q -b ny-film-out && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git init -q -b klass-film-out && git config user.name bot && git config user.email bot@users.noreply.github.com
           git add . && git commit -qm "Готовый фильм"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ny-film-out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" klass-film-out
