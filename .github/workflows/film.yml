@@ -1,10 +1,26 @@
 name: Сборка фильма
-on: {push: {branches: [klass-join]}}
+on: {push: {branches: [klass-pravka]}}
 permissions: {contents: read, actions: read}
-concurrency: {group: klassjoin, cancel-in-progress: true}
+concurrency: {group: klasspravka, cancel-in-progress: true}
 env: {CHROME: /usr/bin/google-chrome, WAIT: "3600"}
 jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {k: [56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 137, 161, 162]}
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg, не дольше полутора минут на попытку
+        run: set +e; for t in 1 2 3 4 5 6; do command -v ffmpeg && exit 0; sudo timeout 60 apt-get update -q; sudo timeout 90 apt-get install -yq --no-install-recommends ffmpeg; sudo dpkg --configure -a; done; command -v ffmpeg
+      - run: python3 make.py share ${{ matrix.k }} 240 240
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "n${{ matrix.k }}", path: "out/p*.mp4", retention-days: 5, compression-level: 0, overwrite: true}
   film:
+    needs: video
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions: {contents: write, actions: read}
@@ -17,6 +33,9 @@ jobs:
         with: {path: out, pattern: "s*", merge-multiple: true, run-id: "53180135872", github-token: "${{ github.token }}"}
       - uses: actions/download-artifact@v4
         with: {path: out, pattern: "s*", merge-multiple: true, run-id: "53180943221", github-token: "${{ github.token }}"}
+      - run: for k in 56 57 58 59 60 61 62 63 64 65 66 137 161 162; do rm out/p$k.mp4; done
+      - uses: actions/download-artifact@v4
+        with: {path: out, pattern: "n*", merge-multiple: true}
       - run: |
           for i in $(seq 0 239); do test -s out/p$i.mp4 || { echo "нет куска $i"; exit 1; }; echo "file 'p$i.mp4'"; done > out/list.txt
           cp mix.flac out/mix.flac
