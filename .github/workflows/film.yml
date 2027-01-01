@@ -1,7 +1,7 @@
 name: Сборка фильма
-on: {push: {branches: [klass-fix]}}
+on: {push: {branches: [klass-fix2]}}
 permissions: {contents: read, actions: read}
-concurrency: {group: klassfix, cancel-in-progress: true}
+concurrency: {group: klassfix2, cancel-in-progress: true}
 env: {CHROME: /usr/bin/google-chrome, WAIT: "3600"}
 jobs:
   video:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: {k: [27]}
+      matrix: {k: [32]}
     steps:
       - uses: actions/checkout@v4
       - name: ffmpeg, не дольше полутора минут на попытку
